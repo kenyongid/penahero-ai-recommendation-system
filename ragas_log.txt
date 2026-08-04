@@ -1,0 +1,151 @@
+C:\laragon\www\penahero\run_ragas.py:100: DeprecationWarning: LangchainLLMWrapper is deprecated and will be removed in a future version. Use llm_factory instead: from openai import OpenAI; from ragas.llms import llm_factory; llm = llm_factory('gpt-4o-mini', client=OpenAI(api_key='...'))
+  llm = LangchainLLMWrapper(
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Dataset dimuat: storage\app\ragas\ragas_dataset.json (50 item)
+Validasi sukses: 50 item valid.
+
+--- Preview sample #0 ---
+Question     : Saya mencari parfum untuk dipakai kuliah setiap hari dengan aroma yang segar.
+Ground Truth : Untuk kebutuhan tersebut, Dzuhr, HIM, dan History merupakan pilihan yang sesuai. Dzuhr memiliki fragrance family Fresh Citrus dan direkomendasikan untuk aktivitas harian. HIM memiliki fragrance family...
+Answer       : Assalamu'alaikum. Memilih parfum yang segar untuk menemani aktivitas kuliah sehari-hari adalah langkah yang sangat baik agar kamu tetap bersemangat dan nyaman selama berinteraksi di kampus, baik saat ...
+Contexts     : 8 item
+
+Dataset dikonversi: 50 item, kolom: ['user_input', 'response', 'reference', 'retrieved_contexts']
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|##########| 103/103 [00:00<00:00, 13199.31it/s]
+C:\laragon\www\penahero\run_ragas.py:110: DeprecationWarning: LangchainEmbeddingsWrapper is deprecated and will be removed in a future version. Use the modern embedding providers instead: embedding_factory('openai', model='text-embedding-3-small', client=openai_client) or from ragas.embeddings import OpenAIEmbeddings, GoogleEmbeddings, HuggingFaceEmbeddings
+  embeddings = LangchainEmbeddingsWrapper(
+
+Mulai evaluasi RAGAS — 5 metrik, 1 data...
+Evaluating:   0%|          | 0/5 [00:00<?, ?it/s]Evaluating:   0%|          | 0/5 [00:03<?, ?it/s]
+Traceback (most recent call last):
+  File "C:\laragon\www\penahero\run_ragas.py", line 233, in <module>
+    main()
+  File "C:\laragon\www\penahero\run_ragas.py", line 223, in main
+    results = run_evaluation(hf_dataset, llm, embeddings)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\run_ragas.py", line 130, in run_evaluation
+    results = evaluate(
+              ^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\_analytics.py", line 277, in wrapper
+    result = func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\evaluation.py", line 461, in evaluate
+    return run(_async_wrapper())
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\async_utils.py", line 156, in run
+    return asyncio.run(coro)
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\runners.py", line 190, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\base_events.py", line 654, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\evaluation.py", line 434, in _async_wrapper
+    return await aevaluate(
+           ^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\evaluation.py", line 295, in aevaluate
+    raise e
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\evaluation.py", line 271, in aevaluate
+    results = await executor.aresults()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\executor.py", line 200, in aresults
+    results = await self._process_jobs()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\executor.py", line 131, in _process_jobs
+    await self._process_coroutines(
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\executor.py", line 189, in _process_coroutines
+    raise result
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\async_utils.py", line 114, in process_futures
+    result = await future
+             ^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\tasks.py", line 615, in _wait_for_one
+    return f.result()  # May raise f.exception().
+           ^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\async_utils.py", line 77, in sema_coro
+    return await coro
+           ^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\executor.py", line 73, in wrapped_callable_async
+    raise e
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\executor.py", line 69, in wrapped_callable_async
+    result = await callable(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\metrics\base.py", line 488, in single_turn_ascore
+    raise e
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\metrics\base.py", line 481, in single_turn_ascore
+    score = await asyncio.wait_for(
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\asyncio\tasks.py", line 489, in wait_for
+    return fut.result()
+           ^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\metrics\_faithfulness.py", line 200, in _single_turn_ascore
+    return await self._ascore(row, callbacks)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\metrics\_faithfulness.py", line 213, in _ascore
+    verdicts = await self._create_verdicts(row, statements, callbacks)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\metrics\_faithfulness.py", line 158, in _create_verdicts
+    verdicts = await self.nli_statements_prompt.generate(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\prompt\pydantic_prompt.py", line 168, in generate
+    output_single = await self.generate_multiple(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\prompt\pydantic_prompt.py", line 246, in generate_multiple
+    resp = await ragas_llm.generate(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\llms\base.py", line 116, in generate
+    result = await agenerate_text_with_retry(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\tenacity\asyncio\__init__.py", line 193, in async_wrapped
+    return await copy(fn, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\tenacity\asyncio\__init__.py", line 112, in __call__
+    do = await self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\tenacity\asyncio\__init__.py", line 157, in iter
+    result = await action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\tenacity\_utils.py", line 111, in inner
+    return call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.11_3.11.2544.0_x64__qbz5n2kfra8p0\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\tenacity\asyncio\__init__.py", line 116, in __call__
+    result = await fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\ragas\llms\base.py", line 288, in agenerate_text
+    result = await self.langchain_llm.agenerate_prompt(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\langchain_core\language_models\chat_models.py", line 1860, in agenerate_prompt
+    return await self.agenerate(
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\langchain_core\language_models\chat_models.py", line 1818, in agenerate
+    raise exceptions[0]
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\langchain_core\language_models\chat_models.py", line 2151, in _agenerate_with_cache
+    result = await self._agenerate(
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\langchain_groq\chat_models.py", line 648, in _agenerate
+    response = await self.async_client.create(messages=message_dicts, **params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\groq\resources\chat\completions.py", line 941, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\groq\_base_client.py", line 1762, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\laragon\www\penahero\ragas-env\Lib\site-packages\groq\_base_client.py", line 1576, in request
+    raise self._make_status_error_from_response(err.response) from None
+groq.RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `llama-3.3-70b-versatile` in organization `org_01kyr05vb0fx886te93ffsv5e0` service tier `on_demand` on tokens per day (TPD): Limit 100000, Used 99998, Requested 3540. Please try again in 50m56.832s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}
+sys:1: RuntimeWarning: coroutine 'Executor.wrap_callable_with_index.<locals>.wrapped_callable_async' was never awaited
