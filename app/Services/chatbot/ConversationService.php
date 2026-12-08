@@ -9,6 +9,7 @@ class ConversationService
     const MAX_HISTORY = 6;
     const SESSION_KEY = 'penahero_chat';
 
+    // START Konteks riwayat konsultasi
     public function history(string $current, array $history): string
     {
         $extractor = app(PreferenceExtractorService::class);
@@ -101,35 +102,8 @@ class ConversationService
             ? $current
             : implode(' ', $parts);
     }
-    private function buildState(array $messages): array
-    {
-        $extractor = app(PreferenceExtractorService::class);
-
-        $state = [
-            'gender' => null,
-            'occasion' => null,
-            'family' => null,
-            'time' => null,
-            'mood' => null,
-            'budget' => null,
-            'gift' => null,
-        ];
-
-        foreach ($messages as $message) {
-
-            $pref = $extractor->extract($message);
-
-            foreach ($pref as $key => $value) {
-
-                if (!empty($value)) {
-                    $state[$key] = $value;
-                }
-            }
-        }
-
-        return $state;
-    }
-
+    // END Konteks riwayat konsultasi
+    // START Riwayat sesi dan database
     public function saveHistory(string $userMsg, string $botMsg): void
     {
         $history = session(self::SESSION_KEY . '.history', []);
@@ -232,5 +206,6 @@ class ConversationService
                 : null,
         ]);
     }
+    // END Riwayat sesi dan database
 
 }

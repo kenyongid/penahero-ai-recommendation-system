@@ -7,6 +7,7 @@ use App\Models\ProductReview;
 
 class ProductController extends Controller
 {
+    // START Detail parfum dan rekomendasi
     public function show($slug)
     {
         $product = Product::with('category')
@@ -42,4 +43,5 @@ class ProductController extends Controller
             ->limit($limit)
             ->get();
     }
+    // END Detail parfum dan rekomendasi
 }

@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    // START Rekap penjualan
     public function index(Request $request, SalesReport $reports, Midtrans $midtrans)
     {
         $data = $request->validate([
@@ -46,10 +47,13 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', compact('stats', 'products', 'period', 'date', 'today', 'report', 'paymentRevision', 'mode', 'paymentMode'));
     }
+    // END Rekap penjualan
 
+    // START Riwayat konsultasi admin
     public function chatHistory()
     {
         $chats = ChatSession::latest()->paginate(20);
         return view('admin.chat-history', compact('chats'));
     }
+    // END Riwayat konsultasi admin
 }

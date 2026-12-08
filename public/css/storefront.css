@@ -209,6 +209,7 @@ html { background:var(--paper); color:var(--ink) }
 .home-bestsellers .section-title h2,.home-reviews :is(h1,h2) { font-size:clamp(2.7rem,6vw,5.25rem); letter-spacing:-.02em }
 .home-bestseller-grid .scent-card { display:flex; flex-direction:column; min-width:0 }
 .home-bestseller-grid .scent-card > a { flex:1 }
+/* START Tampilan ulasan */
 .home-reviews { padding-block:clamp(30px,6vw,65px); background:#eee2e5; border-block:1px solid #ddcbd1 }
 .home-reviews :is(h1,h2) { text-align:center; margin-bottom:20px }
 .review-directory { min-height:55vh }
@@ -250,6 +251,7 @@ html { background:var(--paper); color:var(--ink) }
 .swal2-popup.review-dialog { border-radius:22px; font-family:var(--body); }
 .swal2-popup.review-dialog .swal2-title { font:400 clamp(1.9rem,5vw,2.7rem)/1.06 var(--display); padding-inline:16px; }
 @media (prefers-reduced-motion:reduce) { .review-dialog,.review-dialog * { animation:none!important; } }
+/* END Tampilan ulasan */
 @media (prefers-reduced-motion:no-preference) {
     .hero-slide:not([hidden]) img { animation:slide-in 370ms ease-out both }
     @keyframes slide-in { from { opacity:.28; transform:scale(1.035) } }
@@ -261,6 +263,7 @@ html { background:var(--paper); color:var(--ink) }
     .review-filters .text-link { justify-self:center }
 }
 
+/* START Tampilan nota pesanan */
 .notebook { max-width:1120px; }
 .receipt-layout { width:min(100%,720px); }
 .receipt-layout.has-reviews { width:100%; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(275px,1fr); gap:clamp(26px,5vw,62px); align-items:start; }
@@ -299,6 +302,8 @@ html { background:var(--paper); color:var(--ink) }
 .order-live-label { display:flex; align-items:center; gap:8px; }
 .order-live-label::before { content:""; display:inline-block; flex:none; width:8px; height:8px; border-radius:50%; background:#3d755e; }
 .order-live-refresh { margin-top:6px; border:1px solid var(--line); border-radius:999px; background:var(--paper); color:var(--plum); padding:6px 12px; font-weight:700; }
+/* END Tampilan nota pesanan */
+
 .order-history { max-width:1080px; }
 .order-history-heading { padding-block:10px 28px; border-bottom:1px solid var(--line); }
 .order-history-heading h1 { font-size:clamp(3rem,7vw,5.25rem); }

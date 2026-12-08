@@ -10,6 +10,7 @@
       <h1 class="font-serif text-2xl font-semibold text-[#064E3B]">Edit: {{ $product->name }}</h1>
     </div>
 
+    {{-- START Form edit produk --}}
     <form method="POST" action="{{ route('admin.products.update', $product) }}" enctype="multipart/form-data"
       class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 space-y-5">
       @csrf @method('PUT')
@@ -22,5 +23,6 @@
           Produk</button>
       </div>
     </form>
+    {{-- END Form edit produk --}}
   </div>
 @endsection

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 
 class CatalogController extends Controller
 {
+    // START Filter katalog
     public function index(Request $request)
     {
         $query = Product::with('category')->where('status', 'active');
@@ -36,4 +37,5 @@ class CatalogController extends Controller
 
         return view('catalog', compact('products', 'categories', 'activeFilter'));
     }
+    // END Filter katalog
 }

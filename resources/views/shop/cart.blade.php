@@ -41,6 +41,7 @@
                                 <p class="muted">{{ $product->fragrance_family }}</p>
                                 <p class="cart-unit-price">{{ $product->formattedPrice() }} per botol</p>
                                 <div class="cart-actions">
+                                    {{-- START Ubah jumlah parfum --}}
                                     <form action="{{ route('cart.update', $product) }}" method="post">
                                         @csrf
                                         @method('PATCH')
@@ -48,11 +49,14 @@
                                         <input id="qty-{{ $product->id }}" type="number" name="quantity" min="1" max="99" required value="{{ $item['quantity'] }}">
                                         <button class="text-link" type="submit">Perbarui</button>
                                     </form>
+                                    {{-- END Ubah jumlah parfum --}}
+                                    {{-- START Hapus parfum dari keranjang --}}
                                     <form action="{{ route('cart.remove', $product) }}" method="post">
                                         @csrf
                                         @method('DELETE')
                                         <button class="text-link" type="submit" aria-label="Hapus {{ $product->name }}">Hapus</button>
                                     </form>
+                                    {{-- END Hapus parfum dari keranjang --}}
                                 </div>
                             </div>
                             <strong>Rp {{ number_format($item['total'], 0, ',', '.') }}</strong>
@@ -63,11 +67,13 @@
                     <h2>Ringkasan pesanan</h2>
                     <div class="summary-row"><span>Subtotal produk</span><strong>Rp {{ number_format($subtotal, 0, ',', '.') }}</strong></div>
                     <p class="muted">Isi data penerima dan bayar di Midtrans. Toko mengonfirmasi ongkir secara terpisah.</p>
+                    {{-- START Checkout Midtrans --}}
                     <form action="{{ route('checkout.place') }}" method="post">
                         @csrf
                         <input type="hidden" name="reference" value="{{ $reference }}">
                         <button class="shop-button light" type="submit">Checkout ke Midtrans <span aria-hidden="true">→</span></button>
                     </form>
+                    {{-- END Checkout Midtrans --}}
                 </aside>
             </div>
         @endif

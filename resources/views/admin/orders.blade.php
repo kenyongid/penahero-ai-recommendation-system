@@ -23,6 +23,7 @@
             'liveLabel' => 'Status pembayaran diperbarui otomatis.',
         ])
 
+        {{-- START Form cari pesanan admin --}}
         <form class="admin-order-search" action="{{ route('admin.orders') }}" method="get">
             @if($mode) <input type="hidden" name="mode" value="{{ $mode }}"> @endif
             <label for="order-reference">Cari nomor nota atau ID pesanan</label>
@@ -31,6 +32,7 @@
             @if($reference) <a class="text-link" href="{{ route('admin.orders', ['mode' => $mode]) }}">Hapus pencarian</a> @endif
             @error('reference') <p class="form-error" role="alert">{{ $message }}</p> @enderror
         </form>
+        {{-- END Form cari pesanan admin --}}
 
         <div class="admin-order-list">
             @forelse($orders as $order)
@@ -66,6 +68,7 @@
                         @php($recipientErrors = $errors->getBag('recipient'.$order->id))
                         <details class="admin-recipient" @if($recipientErrors->any()) open @endif>
                             <summary class="text-link">Catat data penerima</summary>
+                            {{-- START Form data penerima --}}
                             <form class="checkout-form" method="post" action="{{ route('admin.orders.recipient', $order) }}">
                                 @csrf
                                 @method('PATCH')
@@ -84,9 +87,11 @@
                                 @endforeach
                                 <button class="report-button" type="submit">Simpan data penerima</button>
                             </form>
+                            {{-- END Form data penerima --}}
                         </details>
                     @endif
                     @unless($order->midtrans_environment)
+                        {{-- START Form status pembayaran manual --}}
                         <form action="{{ route('admin.orders.payment', $order) }}" method="post">
                             @csrf
                             @method('PATCH')
@@ -94,6 +99,7 @@
                                 {{ $order->paid_at ? 'Batalkan tanda lunas' : 'Tandai lunas' }}
                             </button>
                         </form>
+                        {{-- END Form status pembayaran manual --}}
                     @endunless
                 </article>
             @empty

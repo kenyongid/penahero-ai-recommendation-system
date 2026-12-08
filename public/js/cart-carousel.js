@@ -1,3 +1,4 @@
+// START Slideshow keranjang
 document.querySelectorAll('[data-cart-carousel]').forEach(track => {
     if (track.children.length < 2) return;
 
@@ -27,3 +28,4 @@ document.querySelectorAll('[data-cart-carousel]').forEach(track => {
         track.scrollTo({ left: next, behavior: 'smooth' });
     }, 4600);
 });
+// END Slideshow keranjang

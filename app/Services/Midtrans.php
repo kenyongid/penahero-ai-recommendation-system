@@ -15,6 +15,7 @@ use RuntimeException;
 
 class Midtrans
 {
+    // START Lingkungan Midtrans
     public function environment(): string
     {
         return config('services.midtrans.production') ? 'production' : 'sandbox';
@@ -35,7 +36,9 @@ class Midtrans
     {
         return $this->environment() === 'sandbox' && $this->configured();
     }
+    // END Lingkungan Midtrans
 
+    // START Checkout Midtrans
     public function paymentUrl(Order $order): string
     {
         if (!$this->readyFor($order) || !$order->canPayOnline() || $order->subtotal <= 0) {
@@ -86,7 +89,9 @@ class Midtrans
 
         return $url;
     }
+    // END Checkout Midtrans
 
+    // START Validasi notifikasi pembayaran
     public function validSignature(array $payload): bool
     {
         $secret = config('services.midtrans.signature_secret');
@@ -108,7 +113,9 @@ class Midtrans
         return preg_match('/^(\d+)(?:\.0{1,2})?$/D', (string) $amount, $parts) === 1
             && ltrim($parts[1], '0') === ltrim((string) $order->subtotal, '0');
     }
+    // END Validasi notifikasi pembayaran
 
+    // START Pemeriksaan pembayaran berkala
     public function poll(Order $order): void
     {
         if (!$this->readyFor($order) || !$order->paymentPending() || $order->midtrans_redirect_url === null
@@ -142,7 +149,9 @@ class Midtrans
             $this->poll($order);
         }
     }
+    // END Pemeriksaan pembayaran berkala
 
+    // START Sinkronisasi pembayaran
     public function sync(Order $order, ?string $transactionId = null, array $notifiedCustomer = []): bool
     {
         if (!$this->readyFor($order)) {
@@ -225,7 +234,9 @@ class Midtrans
 
         return $time && $time->format('Y-m-d H:i:s') === $value ? $time->setTimezone(new DateTimeZone('UTC')) : null;
     }
+    // END Sinkronisasi pembayaran
 
+    // START Data penerima Midtrans
     private function recipientFields(array $customer): array
     {
         $clean = fn (mixed $value): string => is_string($value) ? trim($value) : '';
@@ -245,6 +256,7 @@ class Midtrans
             ])), 0, 1000),
         ];
     }
+    // END Data penerima Midtrans
 
     private function host(string $prefix): string
     {

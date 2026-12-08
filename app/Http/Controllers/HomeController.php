@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
+    // START Susunan beranda
     public function index(Request $request, Midtrans $midtrans)
     {
         $products = Product::with('category')->where('status', 'active')->orderBy('id')->get();
@@ -38,7 +39,9 @@ class HomeController extends Controller
 
         return view('home', compact('bestSellers', 'slides', 'collections') + $this->reviewData($request, $midtrans, true));
     }
+    // END Susunan beranda
 
+    // START Filter dan daftar ulasan
     public function reviews(Request $request, Midtrans $midtrans)
     {
         return view('reviews.index', $this->reviewData($request, $midtrans, false));
@@ -70,4 +73,5 @@ class HomeController extends Controller
 
         return $filters + ['reviews' => $matches->take(6), 'moreReviews' => $matches->count() > 6];
     }
+    // END Filter dan daftar ulasan
 }

@@ -31,6 +31,7 @@ class RagChatService
      *
      * @return array{message: string, recommendations: array, next_step: int}
      */
+    // START Pesan chatbot
     public function ragPipeline(string $contextQuery, string $originalMessage, ?int $pinnedProductId = null, bool $evaluationMode = false): array
     {
 
@@ -300,7 +301,9 @@ class RagChatService
 
         return $response;
     }
+    // END Pesan chatbot
 
+    // START Filter kandidat parfum
     private function fetchFilteredProducts(array $candidateIds, array $preferences, ?int $pinnedProductId = null)
     {
         if (empty($candidateIds)) {
@@ -323,6 +326,8 @@ class RagChatService
 
         return $query->get()->keyBy('id');
     }
+    // END Filter kandidat parfum
+    // START Jawaban untuk parfum tertentu
     public function answerPinnedProduct(
         int $productId,
         string $question
@@ -386,4 +391,5 @@ class RagChatService
 
         ];
     }
+    // END Jawaban untuk parfum tertentu
 }

@@ -11,6 +11,7 @@ function chatbot() {
     step: 0,
     productSlug: null,
 
+    // START Pulihkan sesi chatbot
     init() {
       this.restoreFromSession();
       const product = new URLSearchParams(window.location.search).get('product');
@@ -49,6 +50,8 @@ function chatbot() {
       }
     },
 
+    // END Pulihkan sesi chatbot
+
     request(endpoint, payload) {
       return fetch(endpoint, {
         method: 'POST',
@@ -61,6 +64,7 @@ function chatbot() {
       });
     },
 
+    // START Mulai obrolan baru
     async clearChat() {
       if (this.loading) return;
       this.resetError = '';
@@ -81,6 +85,9 @@ function chatbot() {
       }
     },
 
+    // END Mulai obrolan baru
+
+    // START Pembuka konsultasi produk
     async fetchProductIntro(slug) {
       this.loading = true;
       this.scrollToBottom();
@@ -114,6 +121,9 @@ function chatbot() {
       }
     },
 
+    // END Pembuka konsultasi produk
+
+    // START Pesan chatbot
     async sendMessage() {
       const text = this.inputText.trim();
       if (!text || this.loading) return;
@@ -154,6 +164,8 @@ function chatbot() {
         this.scrollToBottom();
       }
     },
+
+    // END Pesan chatbot
 
     scrollToBottom() {
       this.$nextTick(() => {

@@ -10,6 +10,7 @@
       <h1 class="font-serif text-2xl font-semibold text-[#064E3B]">Tambah Produk</h1>
     </div>
 
+    {{-- START Form produk baru --}}
     <form method="POST" action="{{ route('admin.products.store') }}" enctype="multipart/form-data"
       class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 space-y-5">
       @csrf
@@ -22,5 +23,6 @@
           Produk</button>
       </div>
     </form>
+    {{-- END Form produk baru --}}
   </div>
 @endsection

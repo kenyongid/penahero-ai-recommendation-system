@@ -4,9 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Sleep;
 use App\Services\chatbot\RagChatService;
-use PhpParser\Builder\Function_;
 
 class EvaluateRagasCommand extends Command
 {
@@ -23,6 +21,7 @@ class EvaluateRagasCommand extends Command
         parent::__construct();
     }
 
+    // START Evaluasi RAGAS
     public function handle(): int
     {
         $datasetPath = storage_path('app/ragas/dataset.json');
@@ -162,4 +161,5 @@ class EvaluateRagasCommand extends Command
 
         return self::SUCCESS;
     }
+    // END Evaluasi RAGAS
 }

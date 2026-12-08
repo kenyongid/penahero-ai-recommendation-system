@@ -10,6 +10,7 @@ class AuthController extends Controller
     private const ADMIN_EMAIL    = 'admin@penahero.id';
     private const ADMIN_PASSWORD = 'penahero2025';
 
+    // START Sesi admin
     public function showLogin()
     {
         if (session('admin_logged_in')) {
@@ -38,4 +39,5 @@ class AuthController extends Controller
         $request->session()->forget(['admin_logged_in', 'admin_email']);
         return redirect()->route('admin.login')->with('success', 'Berhasil keluar.');
     }
+    // END Sesi admin
 }

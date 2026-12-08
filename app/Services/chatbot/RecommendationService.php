@@ -7,6 +7,7 @@ use App\Models\Product;
 class RecommendationService
 {
 
+    // START Kartu rekomendasi parfum
     public function buildRecommendationCards(
         array $productIds,
         $products,
@@ -74,5 +75,6 @@ class RecommendationService
             'Oud Musky' => 'Premium & berkelas, aura ketenangan',
         ][$family] ?? 'Sesuai dengan preferensi aromamu';
     }
+    // END Kartu rekomendasi parfum
 
 }

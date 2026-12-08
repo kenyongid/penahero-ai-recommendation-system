@@ -34,6 +34,7 @@ class Product extends Model
         return 'Rp ' . number_format($this->price, 0, ',', '.');
     }
 
+    // START Sumber foto parfum
     public function publicImageUrl(): ?string
     {
         if ($this->image && Storage::disk('public')->exists($this->image)) {
@@ -44,5 +45,6 @@ class Product extends Model
 
         return is_file(public_path($bundledImage)) ? asset($bundledImage) : null;
     }
+    // END Sumber foto parfum
     
 }

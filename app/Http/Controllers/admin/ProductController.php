@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
+    // START Produk baru dan foto
     public function index()
     {
         $products = Product::with('category')->latest()->paginate(10);
@@ -55,7 +56,9 @@ class ProductController extends Controller
             ->route('admin.products.index')
             ->with('success', 'Produk berhasil ditambahkan!');
     }
+    // END Produk baru dan foto
 
+    // START Pengelolaan produk dan foto
     public function edit(Product $product)
     {
         $categories = Category::all();
@@ -124,4 +127,5 @@ class ProductController extends Controller
             'status' => 'required|in:active,draft',
         ]);
     }
+    // END Pengelolaan produk dan foto
 }

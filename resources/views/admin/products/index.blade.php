@@ -97,6 +97,7 @@
                                         Edit
                                     </a>
 
+                                    {{-- START Form hapus produk --}}
                                     <form action="{{ route('admin.products.destroy', $product) }}" method="POST"
                                         onsubmit="return confirm('Hapus produk ini?')">
 
@@ -109,6 +110,7 @@
                                         </button>
 
                                     </form>
+                                    {{-- END Form hapus produk --}}
 
                                 </div>
 

@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AdminMiddleware
 {
+    // START Akses panel admin
     public function handle(Request $request, Closure $next): Response
     {
         if (!session('admin_logged_in')) {
@@ -16,4 +17,5 @@ class AdminMiddleware
 
         return $next($request);
     }
+    // END Akses panel admin
 }

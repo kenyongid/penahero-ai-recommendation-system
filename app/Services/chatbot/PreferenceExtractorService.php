@@ -4,6 +4,7 @@ namespace App\Services\chatbot;
 
 class PreferenceExtractorService
 {
+    // START Ekstraksi preferensi parfum
     public function extract(string $message): array
     {
         $message = strtolower(trim($message));
@@ -20,6 +21,7 @@ class PreferenceExtractorService
 
         ];
     }
+    // END Ekstraksi preferensi parfum
 
     private function gender($msg)
     {

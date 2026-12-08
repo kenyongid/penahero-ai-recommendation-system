@@ -11,14 +11,20 @@ use App\Http\Controllers\admin\AuthController;
 use App\Http\Controllers\admin\DashboardController;
 use App\Http\Controllers\admin\ProductController as AdminProductController;
 
-// ─── PUBLIC ───
+// START Rute katalog dan ulasan
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/ulasan', [HomeController::class, 'reviews'])->name('reviews.index');
 Route::get('/katalog', [CatalogController::class, 'index'])->name('catalog');
 Route::get('/produk/{product:slug}', [ProductController::class, 'show'])->name('product.show');
+// END Rute katalog dan ulasan
+
+// START Rute chatbot
 Route::get('/chatbot', [ChatbotController::class, 'index'])->name('chatbot');
 Route::post('/chatbot/message', [ChatbotController::class, 'message'])->name('chatbot.message');
 Route::post('/chatbot/clear', [ChatbotController::class, 'clear'])->name('chatbot.clear');
+// END Rute chatbot
+
+// START Rute keranjang dan checkout
 Route::get('/keranjang', [CartController::class, 'index'])->name('cart')->block();
 Route::post('/keranjang/{product:slug}', [CartController::class, 'add'])->name('cart.add')->block();
 Route::patch('/keranjang/{product:slug}', [CartController::class, 'update'])->name('cart.update')->block();
@@ -31,13 +37,17 @@ Route::post('/checkout/status', [MidtransController::class, 'refresh'])->name('c
 Route::get('/checkout/kembali', [MidtransController::class, 'returned'])->name('checkout.payment-return');
 Route::post('/payments/midtrans/notification', [MidtransController::class, 'notify'])->name('midtrans.notify');
 Route::post('/checkout/ulasan/{product:slug}', [CartController::class, 'review'])->name('checkout.review')->block();
+// END Rute keranjang dan checkout
+
+// START Rute riwayat pesanan
 Route::get('/pesanan', [CartController::class, 'history'])->name('orders.history');
 Route::post('/pesanan/cari', [CartController::class, 'lookup'])->middleware('throttle:10,1,order-lookup')->name('orders.lookup')->block();
 Route::post('/pesanan/status', [MidtransController::class, 'historyStatus'])->middleware('throttle:45,1,order-poll')->name('orders.history-status')->block();
 Route::get('/pesanan/{reference}', [CartController::class, 'confirmation'])->whereUuid('reference')->name('orders.receipt');
 Route::post('/pesanan/{reference}/status', [MidtransController::class, 'orderStatus'])->whereUuid('reference')->middleware('throttle:45,1,order-poll')->name('orders.status')->block();
+// END Rute riwayat pesanan
 
-// ─── ADMIN ───
+// START Rute admin
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login')->middleware('guest');
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
@@ -53,3 +63,4 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('/products', AdminProductController::class)->except(['show']);
     });
 });
+// END Rute admin

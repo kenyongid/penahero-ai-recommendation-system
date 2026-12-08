@@ -9,6 +9,7 @@
             <h1>Temukan aromamu.</h1>
             <p class="muted">Jelajahi koleksi berdasarkan karakter aroma atau seri favoritmu.</p>
         </div>
+        {{-- START Form filter katalog --}}
         <form class="catalog-toolbar" action="{{ route('catalog') }}" method="get">
             <label>Cari parfum
                 <input type="search" name="search" value="{{ request('search') }}" placeholder="Nama atau karakter aroma">
@@ -33,6 +34,7 @@
                 <a class="text-link" href="{{ route('catalog') }}">Reset</a>
             @endif
         </form>
+        {{-- END Form filter katalog --}}
         <p class="muted results-count">{{ $products->total() }} parfum</p>
         <div class="scent-grid catalog-grid">
             @forelse($products as $product)

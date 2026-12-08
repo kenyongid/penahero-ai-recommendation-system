@@ -4,6 +4,7 @@ namespace App\Services\chatbot;
 
 class IntentService
 {
+    // START Intent konsultasi
     public function detect(string $message): string
     {
         $msg = mb_strtolower(trim($message));
@@ -47,4 +48,5 @@ class IntentService
         };
 
     }
+    // END Intent konsultasi
 }

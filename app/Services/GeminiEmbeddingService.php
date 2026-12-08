@@ -13,6 +13,7 @@ class GeminiEmbeddingService
         $this->apiKey = env('GEMINI_API_KEY');
     }
 
+    // START Embedding Gemini
     public function embed($text)
     {
         if (blank($this->apiKey)) {
@@ -38,4 +39,5 @@ class GeminiEmbeddingService
 
         return $response['embedding']['values'];
     }
+    // END Embedding Gemini
 }

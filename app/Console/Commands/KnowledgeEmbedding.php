@@ -13,6 +13,7 @@ class KnowledgeEmbedding extends Command
 
     protected $description = 'Generate embedding and save to ChromaDB';
 
+    // START Pengisian embedding
     public function handle(
         GeminiEmbeddingService $gemini,
         ChromaService $chroma
@@ -61,5 +62,6 @@ class KnowledgeEmbedding extends Command
         $this->info("Embedding Success");
 
     }
+    // END Pengisian embedding
 
 }

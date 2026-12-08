@@ -1,84 +1,106 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Penahero
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Penahero adalah toko parfum berbasis Laravel dengan katalog, keranjang, checkout Midtrans Snap, riwayat pembelian, dan konsultasi AI bersama Pena.
 
-## Menjalankan Penahero
+- **Pelanggan** dapat melihat parfum, berkonsultasi, membayar melalui Snap, dan membuka nota memakai ID pesanan serta nomor telepon penerima. Ulasan dari pesanan lunas tampil di beranda dan dapat difilter berdasarkan parfum serta bintang.
+- **Admin** dapat mengelola produk dan foto, memeriksa pesanan, melihat riwayat konsultasi, dan mencetak rekap penjualan per parfum ke PDF lewat dialog cetak browser.
 
-Proyek memakai Laravel 13, PHP 8.4.1 atau lebih baru (diuji dengan PHP 8.5.13), dan Node.js minimal 22.12. Jalankan dari folder proyek setelah menyiapkan `.env` dan koneksi database.
+## Menjalankan di Laragon
 
-```sh
-composer install
-npm ci
-npm run build
-php artisan serve
+Gunakan PHP 8.4.1 atau lebih baru, Composer 2, Node.js 22.12 atau lebih baru, dan npm. Proyek ini diuji pada PHP 8.5 dengan Laravel 13. Untuk MySQL, aktifkan ekstensi `pdo_mysql`. Tes menggunakan SQLite dan memerlukan `pdo_sqlite`.
+
+1. Jalankan MySQL di Laragon dan buat database Penahero. Dari folder proyek, instal dependensi dan siapkan konfigurasi lokal.
+
+   ```powershell
+   composer install
+   if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+   npm ci
+   ```
+
+2. Sesuaikan `APP_URL` dan koneksi database di `.env`. Contoh untuk MySQL lokal ditunjukkan di bawah.
+
+   ```dotenv
+   APP_URL=http://127.0.0.1:8000
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=penahero
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+   Jika `APP_KEY` kosong pada instalasi baru, jalankan `php artisan key:generate`. Gunakan kunci lama saat memindahkan database yang berisi data terenkripsi, termasuk URL Snap yang tersimpan.
+
+3. Jalankan migrasi dan buat tautan penyimpanan foto.
+
+   ```powershell
+   php artisan migrate
+   php artisan storage:link
+   npm run build
+   php artisan serve
+   ```
+
+   Jalankan `php artisan db:seed` sekali jika ingin mengisi database kosong dengan contoh katalog. Jika memakai database yang sudah diimpor, cek migrasi dengan `php artisan migrate:status`. Foto unggahan berasal dari `storage/app/public` dan ditampilkan lewat `public/storage`. Katalog juga memakai gambar bawaan `public/images/{slug}.png` jika tersedia. Salin folder foto unggahan saat memindahkan database.
+
+4. Buka [beranda](http://127.0.0.1:8000/), [katalog](http://127.0.0.1:8000/katalog), [Kata pelanggan](http://127.0.0.1:8000/ulasan), [pesanan](http://127.0.0.1:8000/pesanan), atau [login admin](http://127.0.0.1:8000/admin/login). Akun demo lokal ditampilkan pada halaman login admin.
+
+Untuk perubahan di `resources/js` atau `resources/css`, jalankan `npm run dev` di terminal lain atau bangun ulang aset dengan `npm run build`. CSS dan skrip yang dimuat langsung dari `public` bisa diperiksa dengan memuat ulang halaman.
+
+Saat mengganti versi PHP di Laragon, periksa lokasi `php.ini` dengan `php --ini` dari versi PHP yang menjalankan server. Jika HTTPS gagal dengan `cURL error 60`, arahkan `curl.cainfo` dan `openssl.cafile` ke path absolut [bundle CA resmi](https://curl.se/docs/caextract.html), lalu mulai ulang server Penahero.
+
+## Midtrans Snap
+
+Atur `MIDTRANS_SERVER_KEY`, `MIDTRANS_SIGNATURE_SECRET_KEY`, dan `MIDTRANS_IS_PRODUCTION=false` di `.env` untuk simulasi. Gunakan kunci dari lingkungan yang sama dengan izin **Snap Checkout · Write** dan **Core API · Read**. Jalankan `php artisan config:clear` setelah mengubah konfigurasi. [Panduan akses Midtrans](https://docs.midtrans.com/docs/access-keys)
+
+Checkout membuka form penerima dan pembayaran di Snap. Midtrans menagih subtotal produk dan toko mengonfirmasi ongkir secara terpisah. Di dashboard Midtrans, atur Payment Notification URL ke `https://domain-toko/payments/midtrans/notification` pada server yang dapat dijangkau Midtrans. Di localhost, nota dan daftar pesanan admin yang terbuka bisa memeriksa status lewat API. Jika data penerima belum masuk lewat webhook, admin dapat mengisi bagian yang kosong di detail pesanan lunas.
+
+Dashboard membuka tab **Midtrans Sandbox** saat koneksi uji aktif. Tab **Penjualan toko** memakai pesanan Production dan manual. Rekap per parfum memakai harga yang tercatat pada saat pembelian. Klik **Cetak PDF** dan pilih **Simpan sebagai PDF** di dialog browser.
+
+## Chatbot Pena dan Chroma
+
+Isi `GEMINI_API_KEY` di `.env`. Jalankan Chroma di terminal terpisah dari folder proyek. Laravel mengakses API v2 pada port 8001 dengan koleksi `penahero` di tenant dan database bawaan.
+
+```powershell
+chroma run --path ./chroma --host localhost --port 8001
 ```
 
-Saat mengganti versi PHP di Laragon, atur `curl.cainfo` dan `openssl.cafile` di `php.ini` yang digunakan server ke path absolut [bundle CA](https://curl.se/docs/caextract.html). Muat ulang server Penahero agar sambungan HTTPS ke Midtrans dapat diverifikasi.
+Dari terminal proyek yang lain, uji akses Gemini dan pencarian koleksi.
 
-## Pembayaran Penahero dengan Midtrans Snap
+```powershell
+php artisan gemini:test
+php artisan knowledge:search
+```
 
-Isi `MIDTRANS_SERVER_KEY` dan `MIDTRANS_SIGNATURE_SECRET_KEY` di `.env` dengan [Access Keys](https://docs.midtrans.com/docs/access-keys) dari lingkungan Midtrans yang sama. Server Key memerlukan izin **Snap Checkout · Write** untuk membuat sesi dan **Core API · Read** untuk memeriksa pembayaran. Pertahankan `MIDTRANS_IS_PRODUCTION=false` untuk pengujian. Jalankan `php artisan migrate` dan `php artisan config:clear`.
+Gunakan indeks yang ada bila koleksi sudah tersedia. Untuk membangun indeks dari sumber pengetahuan milikmu, letakkan `knowledge_base.json` di `storage/app`. `knowledge:preprocess` menghasilkan `chunks.json`, kemudian `knowledge:embedding` memasukkan embedding ke koleksi. Jika koleksi belum ada, buat sekali lewat perintah Tinker di bawah.
 
-Di Midtrans Dashboard, arahkan Payment Notification URL ke `https://domain-toko/payments/midtrans/notification` agar Midtrans dapat mengirim perubahan status meskipun pelanggan dan admin sedang menutup halaman. Untuk pengujian di localhost, halaman nota dan panel admin yang terbuka memeriksa status melalui API Midtrans.
+```powershell
+php artisan tinker --execute='app(\App\Services\ChromaService::class)->createCollection()'
+php artisan knowledge:preprocess
+php artisan knowledge:embedding
+```
 
-Menu **Pesanan** menampilkan nota yang dibuka pada sesi browser tersebut. Untuk membuka nota di perangkat lain, masukkan nomor nota atau ID pesanan serta nomor telepon penerima. Pembeli dapat menulis atau memperbarui ulasan dari nota pesanan lunas.
+Evaluasi RAGAS bersifat opsional. `php artisan ragas:evaluate` membaca `storage/app/ragas/dataset.json` dan menulis `ragas_dataset.json` pada folder yang sama. `run_ragas.py` membaca hasil tersebut dengan dependensi Python evaluasi di `freeze.txt` dan `GOOGLE_API_KEY`.
 
-Checkout dari keranjang langsung membuka form penerima dan pembayaran di Snap. Midtrans menagih subtotal produk. Toko mengonfirmasi ongkir secara terpisah. Data penerima dikirim lewat webhook. Jika webhook belum masuk, admin dapat mencatat data yang kosong dari notifikasi pesanan Midtrans.
+## Panduan mengubah kode
 
-Dashboard admin mempunyai rekap **Penjualan toko** dan **Midtrans Sandbox**. Saat koneksi Sandbox aktif, dashboard membuka rekap uji secara default dan beranda memberi label **Ulasan uji Sandbox** pada ulasan dari pesanan uji lunas. Rekap penjualan toko memakai pesanan Production dan pesanan manual.
+Cari nama fitur di bawah dengan penanda **START** dan **END**. Kedua penanda memakai judul yang sama. Pakai komentar PHP, Blade, JavaScript, atau CSS sesuai file agar penanda tidak ikut tampil di halaman.
 
-## About Laravel
+| Cari penanda | File utama |
+| --- | --- |
+| `START Rute katalog dan ulasan` | [routes/web.php](routes/web.php) |
+| `START Filter dan daftar ulasan` | [HomeController.php](app/Http/Controllers/HomeController.php), [daftar ulasan](resources/views/reviews/list.blade.php) |
+| `START Checkout Midtrans` | [CartController.php](app/Http/Controllers/CartController.php), [keranjang](resources/views/shop/cart.blade.php), [Midtrans.php](app/Services/Midtrans.php) |
+| `START Webhook Midtrans` | [MidtransController.php](app/Http/Controllers/MidtransController.php) |
+| `START Nota pesanan` | [konfirmasi pesanan](resources/views/shop/confirmation.blade.php), [CartController.php](app/Http/Controllers/CartController.php) |
+| `START Rekap penjualan` | [DashboardController.php](app/Http/Controllers/admin/DashboardController.php), [SalesReport.php](app/Services/SalesReport.php), [dashboard](resources/views/admin/dashboard.blade.php) |
+| `START Pesan chatbot` | [ChatbotController.php](app/Http/Controllers/ChatbotController.php), [chatbot.js](public/js/chatbot.js), [RagChatService.php](app/Services/chatbot/RagChatService.php) |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+```powershell
+rg -n 'START (Checkout Midtrans|Nota pesanan)' app resources
+php artisan route:list --except-vendor
+php artisan test
+```
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Sebelum menghapus kode, periksa rute, pemanggilan service, pemuatan Blade, skrip frontend, registrasi Artisan, dan tes. Setelah mengubah dependensi, sertakan lockfile yang sesuai. Simpan kunci API di `.env` lokal dan gunakan `.env.example` untuk nama variabel.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
-
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-## Laravel Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
-
-### Premium Partners
-
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Gunakan `composer dump-autoload` untuk regenerasi lokal. Pakai `composer dump-autoload --optimize --strict-psr` saat ingin memvalidasi pemetaan kelas PSR-4, atau `composer install --no-dev --optimize-autoloader` untuk pemasangan dependensi produksi.

@@ -1,3 +1,4 @@
+// START Slideshow beranda
 document.querySelectorAll('[data-hero-carousel]').forEach(carousel => {
     const slides = [...carousel.querySelectorAll('.hero-slide')];
     if (slides.length < 2) return;
@@ -15,3 +16,4 @@ document.querySelectorAll('[data-hero-carousel]').forEach(carousel => {
         slides[index].hidden = false;
     }, 5200);
 });
+// END Slideshow beranda

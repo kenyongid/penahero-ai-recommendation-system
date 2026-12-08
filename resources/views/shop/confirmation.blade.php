@@ -8,6 +8,7 @@
 
         <div class="receipt-layout {{ $reviewProducts->isNotEmpty() ? 'has-reviews' : '' }}">
             <div class="receipt-main">
+                {{-- START Nota pesanan --}}
                 <article class="receipt" aria-labelledby="receipt-title">
                     <header class="receipt-header">
                         <a class="brand-logo" href="{{ route('home') }}"><img src="{{ asset('images/logo.png') }}" alt="Penahero"></a>
@@ -61,6 +62,7 @@
                         <p class="receipt-shipping muted">Ongkir dikonfirmasi terpisah oleh toko.</p>
                     </div>
                 </article>
+                {{-- END Nota pesanan --}}
 
                 @if(session('payment_notice') && !$order->paid_at)
                     <p class="shop-notice receipt-notice" role="status">{{ session('payment_notice') }}</p>
@@ -74,18 +76,22 @@
 
                 <div class="receipt-actions">
                     @if($midtransReady && $order->canPayOnline())
+                        {{-- START Lanjutkan pembayaran --}}
                         <form action="{{ route('checkout.pay') }}" method="post">
                             @csrf
                             <input type="hidden" name="reference" value="{{ $order->reference }}">
                             <button class="shop-button" type="submit">Lanjutkan pembayaran</button>
                         </form>
+                        {{-- END Lanjutkan pembayaran --}}
                     @endif
                     @if($midtransReady && $order->paymentPending())
+                        {{-- START Periksa status pembayaran --}}
                         <form action="{{ route('checkout.payment-status') }}" method="post">
                             @csrf
                             <input type="hidden" name="reference" value="{{ $order->reference }}">
                             <button class="shop-button secondary" type="submit">Periksa status pembayaran</button>
                         </form>
+                        {{-- END Periksa status pembayaran --}}
                     @endif
                     @if($order->paid_at)
                         <button class="shop-button secondary" type="button" onclick="window.print()">Cetak nota</button>
@@ -99,6 +105,7 @@
                 </div>
             </div>
 
+            {{-- START Ulasan pascapembelian --}}
             @if($reviewProducts->isNotEmpty())
                 <section class="order-reviews" id="ulasan" aria-labelledby="order-reviews-title">
                     <header class="order-reviews-heading">
@@ -141,6 +148,7 @@
                                     <summary class="text-link">Edit ulasan</summary>
                             @endif
 
+                            {{-- START Form ulasan --}}
                             <form class="checkout-form review-form" action="{{ route('checkout.review', $product) }}" method="post" aria-label="Ulasan {{ $product->name }}">
                                 @csrf
                                 <input type="hidden" name="reference" value="{{ $order->reference }}">
@@ -164,6 +172,7 @@
                                 </label>
                                 <button class="shop-button" type="submit">{{ $review ? 'Perbarui ulasan' : 'Kirim ulasan' }}</button>
                             </form>
+                            {{-- END Form ulasan --}}
 
                             @if($review)
                                 </details>
@@ -172,6 +181,7 @@
                     @endforeach
                 </section>
             @endif
+            {{-- END Ulasan pascapembelian --}}
         </div>
     </section>
 @endsection

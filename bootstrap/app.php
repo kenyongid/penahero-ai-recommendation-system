@@ -12,12 +12,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
 
     ->withMiddleware(function (Middleware $middleware): void {
+        // START Middleware pembayaran dan admin
         $middleware->preventRequestForgery(except: ['payments/midtrans/notification']);
 
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);
-
+        // END Middleware pembayaran dan admin
     })
 
     ->withExceptions(function (Exceptions $exceptions): void {

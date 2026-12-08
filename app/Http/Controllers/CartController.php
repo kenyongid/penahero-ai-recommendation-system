@@ -16,6 +16,7 @@ use RuntimeException;
 
 class CartController extends Controller
 {
+    // START Keranjang pelanggan
     public function index(Request $request)
     {
         $items = $this->items($request);
@@ -73,7 +74,9 @@ class CartController extends Controller
 
         return to_route('cart');
     }
+    // END Keranjang pelanggan
 
+    // START Checkout Midtrans
     public function checkout()
     {
         return to_route('cart');
@@ -144,7 +147,9 @@ class CartController extends Controller
             return redirect($receipt)->with('payment_notice', 'Halaman pembayaran belum tersedia. Coba lagi sebentar.');
         }
     }
+    // END Checkout Midtrans
 
+    // START Pencarian riwayat pesanan
     public function history(Request $request)
     {
         $orders = OrderAccess::history($request);
@@ -174,7 +179,9 @@ class CartController extends Controller
 
         return to_route('orders.receipt', $order->reference);
     }
+    // END Pencarian riwayat pesanan
 
+    // START Nota pesanan
     public function confirmation(Request $request, Midtrans $midtrans, ?string $reference = null)
     {
         $order = OrderAccess::order($request, $reference ?? $request->session()->get('last_order'));
@@ -192,7 +199,9 @@ class CartController extends Controller
         return response()->view('shop.confirmation', compact('order', 'reviewProducts', 'reviews', 'midtransReady'))
             ->header('Cache-Control', 'private, no-store');
     }
+    // END Nota pesanan
 
+    // START Ulasan pascapembelian
     public function review(Request $request, Product $product)
     {
         $order = $this->requestedOrder($request);
@@ -214,7 +223,9 @@ class CartController extends Controller
 
         return redirect($this->receiptUrl($request, $order).'#ulasan')->with('review_success', true);
     }
+    // END Ulasan pascapembelian
 
+    // START Otorisasi permintaan nota
     private function requestedOrder(Request $request): Order
     {
         return OrderAccess::order($request, $request->input('reference', $request->session()->get('last_order')));
@@ -224,7 +235,9 @@ class CartController extends Controller
     {
         return $request->has('reference') ? route('orders.receipt', $order->reference) : route('checkout.confirmation');
     }
+    // END Otorisasi permintaan nota
 
+    // START Pengelolaan pesanan admin
     public function orders(Request $request)
     {
         $data = $request->validate(['reference' => ['nullable', 'uuid'], 'mode' => ['nullable', 'in:store,sandbox']]);
@@ -272,7 +285,9 @@ class CartController extends Controller
 
         return to_route('admin.orders', ['reference' => $order->reference])->with('success', 'Data penerima sudah tersimpan.');
     }
+    // END Pengelolaan pesanan admin
 
+    // START Data keranjang sesi
     private function items(Request $request)
     {
         $cart = $request->session()->get('cart', []);
@@ -297,4 +312,5 @@ class CartController extends Controller
 
         return $reference;
     }
+    // END Data keranjang sesi
 }

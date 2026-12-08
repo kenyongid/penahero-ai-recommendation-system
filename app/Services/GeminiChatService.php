@@ -13,6 +13,7 @@ class GeminiChatService
         $this->apiKey = env('GEMINI_API_KEY');
     }
 
+    // START Permintaan jawaban Gemini
     public function chat($prompt)
     {
         if (blank($this->apiKey)) {
@@ -41,4 +42,5 @@ class GeminiChatService
 
         return $response['candidates'][0]['content']['parts'][0]['text'];
     }
+    // END Permintaan jawaban Gemini
 }

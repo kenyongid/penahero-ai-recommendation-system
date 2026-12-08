@@ -1,5 +1,6 @@
 import Swal from 'sweetalert2';
 
+// START Konfirmasi ulasan tersimpan
 export function showReviewFeedback() {
     const feedback = document.querySelector('[data-review-success]');
 
@@ -15,3 +16,4 @@ export function showReviewFeedback() {
         customClass: { popup: 'review-dialog', confirmButton: 'shop-button' },
     });
 }
+// END Konfirmasi ulasan tersimpan

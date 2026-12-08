@@ -22,6 +22,7 @@
   <div class="bg-red-50 text-red-600 text-sm px-4 py-3 rounded-xl mb-5">{{ session('error') }}</div>
   @endif
 
+  {{-- START Form login admin --}}
   <form method="POST" action="{{ route('admin.login.post') }}" x-data="{ showPass: false }">
     @csrf
     <div class="mb-5">
@@ -47,6 +48,7 @@
       Masuk ke Dashboard
     </button>
   </form>
+  {{-- END Form login admin --}}
 
   <p class="text-center text-xs text-gray-400 mt-6">
     Demo: <span class="font-mono text-gray-500">admin@penahero.id</span> / <span class="font-mono text-gray-500">penahero2025</span>

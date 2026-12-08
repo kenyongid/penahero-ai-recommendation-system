@@ -13,6 +13,7 @@ use RuntimeException;
 
 class MidtransController extends Controller
 {
+    // START Pengalihan dan cek pembayaran
     public function returned(Request $request, Midtrans $midtrans)
     {
         $reference = $request->query('ref', $request->query('order_id'));
@@ -47,7 +48,9 @@ class MidtransController extends Controller
             return 'Status pembayaran belum bisa diperiksa. Coba lagi sebentar.';
         }
     }
+    // END Pengalihan dan cek pembayaran
 
+    // START Pembaruan status otomatis
     public function orderStatus(Request $request, Midtrans $midtrans, string $reference)
     {
         $order = OrderAccess::order($request, $reference);
@@ -72,7 +75,9 @@ class MidtransController extends Controller
     {
         return response()->json(['revision' => $revision])->header('Cache-Control', 'private, no-store');
     }
+    // END Pembaruan status otomatis
 
+    // START Webhook Midtrans
     public function notify(Request $request, Midtrans $midtrans)
     {
         abort_unless(filled(config('services.midtrans.signature_secret')), 503);
@@ -102,6 +107,7 @@ class MidtransController extends Controller
 
         return response()->noContent($verified ? 200 : 503);
     }
+    // END Webhook Midtrans
 
     private function receiptUrl(Request $request, Order $order): string
     {

@@ -6,6 +6,7 @@ use App\Models\Product;
 
 class PenaPromptService
 {
+    // START Prompt Pena
     public function buildProfessionalPrompt(
         string $question,
         string $productList,
@@ -249,4 +250,5 @@ class PenaPromptService
         }
         return implode("\n\n", $lines);
     }
+    // END Prompt Pena
 }

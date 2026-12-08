@@ -11,6 +11,7 @@ class ProductReview extends Model
 
     protected $casts = ['rating' => 'integer'];
 
+    // START Ulasan pesanan terverifikasi
     public function scopeVerifiedPurchase(Builder $query, bool $includeSandbox = false): Builder
     {
         return $query->whereHas('order', function (Builder $order) use ($includeSandbox) {
@@ -18,6 +19,7 @@ class ProductReview extends Model
                 ->when($includeSandbox, fn (Builder $mode) => $mode->orWhere('midtrans_environment', 'sandbox')));
         });
     }
+    // END Ulasan pesanan terverifikasi
 
     public function order()
     {

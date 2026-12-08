@@ -75,6 +75,7 @@
     .admin-order-search input { flex:1 1 175px }
     .admin-order-header .receipt-status { max-width:105px }
 }
+/* START Cetak rekap penjualan */
 @page penahero-sales {
     size:A4;
     margin:14mm;
@@ -106,3 +107,4 @@
     .sales-products tfoot { display:table-row-group }
     .sales-products tr { break-inside:avoid }
 }
+/* END Cetak rekap penjualan */

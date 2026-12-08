@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 class OrderAccess
 {
+    // START Akses pesanan dari sesi browser
     public static function references(Request $request): array
     {
         return array_values(array_filter(array_unique([
@@ -28,7 +29,9 @@ class OrderAccess
 
         return Order::where('reference', $reference)->firstOrFail();
     }
+    // END Akses pesanan dari sesi browser
 
+    // START Riwayat dan identitas penerima
     public static function history(Request $request): Collection
     {
         return Order::whereIn('reference', self::references($request))->latest('id')->get();
@@ -49,4 +52,5 @@ class OrderAccess
 
         return str_starts_with($digits, '8') ? '0'.$digits : $digits;
     }
+    // END Riwayat dan identitas penerima
 }

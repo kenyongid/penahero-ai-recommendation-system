@@ -1,3 +1,4 @@
+// START Pembaruan status otomatis
 const liveOrder = document.querySelector('[data-order-live]');
 
 if (liveOrder) {
@@ -57,3 +58,4 @@ if (liveOrder) {
 
     checkOrder();
 }
+// END Pembaruan status otomatis

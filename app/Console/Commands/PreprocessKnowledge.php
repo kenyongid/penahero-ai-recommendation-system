@@ -23,6 +23,7 @@ class PreprocessKnowledge extends Command
             default => $gender,
         };
     }
+    // START Persiapan data pengetahuan
     public function handle()
     {
         $path = storage_path('app/knowledge_base.json');
@@ -114,5 +115,6 @@ class PreprocessKnowledge extends Command
 
         $this->info("Preprocessing Success");
     }
+    // END Persiapan data pengetahuan
 
 }

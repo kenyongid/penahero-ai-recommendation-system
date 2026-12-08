@@ -10,6 +10,7 @@
         </header>
 
         <div class="order-history-layout">
+            {{-- START Form cari pesanan --}}
             <form class="checkout-form order-lookup" method="post" action="{{ route('orders.lookup') }}">
                 @csrf
                 <h2>Cari pesanan</h2>
@@ -24,6 +25,7 @@
                 <p class="muted">Salin ID dari nota dan gunakan nomor telepon yang dipakai saat memesan.</p>
                 <button class="shop-button" type="submit">Buka pesanan</button>
             </form>
+            {{-- END Form cari pesanan --}}
 
             <div class="order-history-list">
                 <h2>Pesananmu</h2>

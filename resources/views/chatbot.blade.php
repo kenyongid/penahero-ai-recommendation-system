@@ -3,6 +3,7 @@
 @section('title', 'Konsultasi parfum')
 
 @section('content')
+    {{-- START Halaman chatbot --}}
     <div class="chat-page" x-data="chatbot()">
         @include('components.chatbot.header')
 
@@ -20,6 +21,7 @@
             </section>
         </main>
     </div>
+    {{-- END Halaman chatbot --}}
 
     @push('scripts')
         <script>

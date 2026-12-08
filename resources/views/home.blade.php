@@ -3,6 +3,7 @@
 @section('title', 'Parfum untuk setiap momen')
 
 @section('content')
+    {{-- START Slideshow beranda --}}
     <section class="shop-hero">
         <div class="shop-shell hero-grid">
             <div class="hero-copy">
@@ -33,6 +34,8 @@
         </div>
     </section>
 
+    {{-- END Slideshow beranda --}}
+
     @if($bestSellers->isNotEmpty())
         <section class="home-bestsellers" aria-labelledby="bestsellers-title">
             <div class="shop-shell">
@@ -49,6 +52,7 @@
         </section>
     @endif
 
+    {{-- START Kata pelanggan --}}
     <section class="home-reviews" aria-labelledby="reviews-title">
         <div class="shop-shell">
             <h2 id="reviews-title">Kata pelanggan</h2>
@@ -60,6 +64,8 @@
             @endif
         </div>
     </section>
+
+    {{-- END Kata pelanggan --}}
 
     @foreach($collections as $name => $products)
         @if($products->isNotEmpty())

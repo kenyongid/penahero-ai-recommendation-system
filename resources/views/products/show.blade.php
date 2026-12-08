@@ -30,11 +30,13 @@
                     @endif
                     <p class="product-description">{{ $product->description }}</p>
                     <p class="product-price">{{ $product->formattedPrice() }}</p>
+                    {{-- START Tambah parfum dari detail produk --}}
                     <form class="purchase-row" action="{{ route('cart.add', $product) }}" method="post">
                         @csrf
                         <label>Jumlah <input type="number" name="quantity" min="1" max="99" value="1" required></label>
                         <button type="submit" class="shop-button">Tambah ke keranjang</button>
                     </form>
+                    {{-- END Tambah parfum dari detail produk --}}
                     @error('quantity') <p class="form-error" role="alert">{{ $message }}</p> @enderror
                     <a class="product-chat-link" href="{{ route('chatbot', ['product' => $product->slug]) }}">
                         <span class="chat-mark" aria-hidden="true">✧</span>

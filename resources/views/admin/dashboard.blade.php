@@ -46,6 +46,7 @@
     @endforeach
 </div>
 
+{{-- START Rekap penjualan --}}
 <section class="sales-panel" aria-labelledby="sales-title" data-print-report>
     <div class="report-print-brand">
         <img src="{{ asset('images/logo.png') }}" alt="Penahero">
@@ -131,6 +132,7 @@
         @endif
     </nav>
 </section>
+{{-- END Rekap penjualan --}}
 
 {{-- Recent Products --}}
 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
@@ -140,6 +142,7 @@
   {{-- Search --}}
 <div class="bg-white rounded-2xl border border-gray-100 p-5">
 
+    {{-- START Form cari produk terbaru --}}
     <form method="GET" class="flex flex-col md:flex-row gap-3">
         <input type="hidden" name="mode" value="{{ $mode }}">
         <input type="hidden" name="period" value="{{ $period }}">
@@ -159,6 +162,7 @@
         </button>
 
     </form>
+    {{-- END Form cari produk terbaru --}}
 
 </div>
 

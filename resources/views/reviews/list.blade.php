@@ -1,3 +1,5 @@
+{{-- START Filter dan daftar ulasan --}}
+{{-- START Form filter ulasan --}}
 <form class="catalog-toolbar review-filters" action="{{ $filterUrl }}" method="get" aria-label="Filter ulasan">
     <label>Parfum
         <select name="parfum">
@@ -20,6 +22,7 @@
         <a class="text-link" href="{{ $filterUrl }}">Reset</a>
     @endif
 </form>
+{{-- END Form filter ulasan --}}
 
 @if($reviews->isNotEmpty())
     <div class="home-review-grid">
@@ -52,3 +55,4 @@
         @endif
     </div>
 @endif
+{{-- END Filter dan daftar ulasan --}}

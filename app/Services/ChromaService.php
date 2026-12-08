@@ -12,6 +12,7 @@ class ChromaService
 
     protected $database = 'default_database';
 
+    // START Pencarian embedding Chroma
     public function search($collectionId, $queryEmbedding, $topK = 5, array $where = [])
     {
         $payload = [
@@ -44,6 +45,8 @@ class ChromaService
             'json' => $response->json(),
         ];
     }
+    // END Pencarian embedding Chroma
+    // START Pengelolaan koleksi Chroma
     public function createCollection()
     {
         $response = Http::post(
@@ -105,33 +108,5 @@ class ChromaService
             'json' => $response->json(),
         ];
     }
-    public function deleteCollection($collectionName)
-    {
-        $response = Http::delete(
-
-            "{$this->host}/api/v2/tenants/{$this->tenant}/databases/{$this->database}/collections/{$collectionName}"
-
-        );
-
-        return [
-            'status' => $response->status(),
-            'body' => $response->body(),
-            'json' => $response->json(),
-        ];
-    }
-
-    public function listCollections()
-    {
-        $response = Http::get(
-
-            "{$this->host}/api/v2/tenants/{$this->tenant}/databases/{$this->database}/collections"
-        );
-
-        return [
-            'status' => $response->status(),
-            'body' => $response->body(),
-            'json' => $response->json(),
-        ];
-    }
-
+    // END Pengelolaan koleksi Chroma
 }

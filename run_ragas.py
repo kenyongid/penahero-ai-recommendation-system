@@ -1,4 +1,3 @@
-from itertools import count
 import os
 import json
 import time
@@ -29,7 +28,7 @@ run_config = RunConfig(
     max_retries=3,
 )
 
-load_dotenv()
+load_dotenv(Path(__file__).parent / ".env")
 
 DATASET_PATH = Path("storage/app/ragas/ragas_dataset.json")
 RESULTS_PATH = Path("storage/app/ragas/ragas_results.json")
@@ -37,15 +36,6 @@ BATCH_SIZE = 10
 BATCH_DIR = Path("storage/app/ragas/batches")
 BATCH_DIR.mkdir(parents=True, exist_ok=True)
 REQUIRED_FIELDS = ["question", "answer", "ground_truth", "contexts"]
-
-env_path = Path(__file__).parent / ".env"
-print("ENV PATH:", env_path)
-
-loaded = load_dotenv(env_path)
-print(env_path.exists())
-print("ENV LOADED:", loaded)
-
-print("KEY:", os.getenv("GOOGLE_API_KEY"))
 
 def load_dataset() -> list[dict]:
     if not DATASET_PATH.exists():

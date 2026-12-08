@@ -17,6 +17,7 @@
         </div>
     </a>
     @if($quickAdd ?? false)
+        {{-- START Tambah parfum dari katalog --}}
         <form class="scent-card-add" action="{{ route('cart.add', $product) }}" method="post">
             @csrf
             <input type="hidden" name="quantity" value="1">
@@ -24,5 +25,6 @@
                 <span aria-hidden="true">+</span> Tambahkan
             </button>
         </form>
+        {{-- END Tambah parfum dari katalog --}}
     @endif
 </article>

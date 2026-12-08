@@ -13,6 +13,7 @@ class SalesReport
         'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
     ];
 
+    // START Rekap penjualan
     public function forPeriod(string $period, DateTimeImmutable $date, string $mode = 'store'): array
     {
         [$start, $end, $step] = match ($period) {
@@ -73,7 +74,9 @@ class SalesReport
             'peak' => max(1, ...array_column($buckets, 'revenue')),
         ];
     }
+    // END Rekap penjualan
 
+    // START Agregasi per parfum
     private function addProductTotals(array &$products, array $items): void
     {
         $seen = [];
@@ -96,6 +99,7 @@ class SalesReport
             }
         }
     }
+    // END Agregasi per parfum
 
     private function dayLabel(DateTimeImmutable $date): string
     {

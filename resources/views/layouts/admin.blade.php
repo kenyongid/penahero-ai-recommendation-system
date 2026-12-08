@@ -32,10 +32,12 @@
                     <a href="{{ route($route) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
             </nav>
+            {{-- START Form keluar admin --}}
             <form action="{{ route('admin.logout') }}" method="post" class="admin-logout">
                 @csrf
                 <button type="submit">Keluar</button>
             </form>
+            {{-- END Form keluar admin --}}
         </div>
     </header>
 

@@ -7,58 +7,37 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
-use App\Services\GeminiEmbeddingService;
-use App\Services\GeminiChatService;
-use App\Services\ChromaService;
 use App\Services\chatbot\ClarificationService;
 use App\Services\chatbot\RagChatService;
 use App\Services\chatbot\IntentService;
 use App\Services\chatbot\ConversationService;
-use App\Services\chatbot\RecommendationService;
-use App\Services\chatbot\PenaPromptService;
 use App\Services\chatbot\DomainService;
 
 
 class ChatbotController extends Controller
 {
-    private GeminiEmbeddingService $embedding;
-    private GeminiChatService $gemini;
-    private ChromaService $chroma;
     private IntentService $intent;
     private ClarificationService $clarification;
     private RagChatService $rag;
     private ConversationService $conversation;
-    private RecommendationService $recommendation;
-    private PenaPromptService $penaPromptService;
     private DomainService $domainService;
 
 
     public function __construct(
-        GeminiEmbeddingService $embedding,
-        GeminiChatService $gemini,
-        ChromaService $chroma,
         IntentService $intentService,
         ClarificationService $clarificationService,
         RagChatService $ragService,
         ConversationService $conversationService,
-        RecommendationService $recommendationService,
-        PenaPromptService $penaPromptService
-        ,
         DomainService $domainService
-
     ) {
-        $this->embedding = $embedding;
-        $this->gemini = $gemini;
-        $this->chroma = $chroma;
         $this->intent = $intentService;
         $this->clarification = $clarificationService;
         $this->rag = $ragService;
         $this->conversation = $conversationService;
-        $this->recommendation = $recommendationService;
-        $this->penaPromptService = $penaPromptService;
         $this->domainService = $domainService;
     }
 
+    // START Halaman dan sesi chatbot
     public function index()
     {
         return view('chatbot');
@@ -70,7 +49,9 @@ class ChatbotController extends Controller
 
         return response()->noContent();
     }
+    // END Halaman dan sesi chatbot
 
+    // START Pesan chatbot
     public function message(Request $request): JsonResponse
     {
         $request->validate([
@@ -218,6 +199,7 @@ class ChatbotController extends Controller
             ]);
         }
     }
+    // END Pesan chatbot
 
     private function isRateLimitError(\Exception $e): bool
     {
@@ -234,6 +216,7 @@ class ChatbotController extends Controller
     }
 
 
+    // START Konteks konsultasi produk
     private function handleProductIntro(string $slug): array
     {
         $product = Product::where('slug', $slug)->where('status', 'active')->first();
@@ -264,27 +247,6 @@ class ChatbotController extends Controller
         ];
     }
 
-    private function isGiftIntent(string $message): bool
-    {
-        return (bool) preg_match('/^(sebagai\s+)?hadiah$|^untuk\s+hadiah$/i', trim($message));
-    }
-
-    private function handleGiftIntent(int $pinnedProductId): array
-    {
-        $product = Product::find($pinnedProductId);
-        $name = $product->name ?? 'parfum ini';
-
-        return [
-            'message' => "Wah, mau kasih {$name} sebagai hadiah — manis banget! 🎁\n\n"
-                . "Boleh cerita sedikit, hadiahnya ini buat siapa, dan penerimanya biasanya suka aroma yang seperti apa? "
-                . "Biar aku bisa pastiin {$name} ini pas, atau kasih alternatif lain yang lebih cocok.",
-            'recommendations' => [],
-            'chips' => ['Untuk Pasangan', 'Untuk Sahabat', 'Untuk Keluarga'],
-            'next_step' => 2,
-        ];
-    }
-
-
     private function resolvePinnedProductId(?string $slug): ?int
     {
         if ($slug) {
@@ -305,5 +267,6 @@ class ChatbotController extends Controller
             strtolower($message)
         );
     }
+    // END Konteks konsultasi produk
 
 }
