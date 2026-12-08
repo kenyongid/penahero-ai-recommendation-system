@@ -1,33 +1,33 @@
 @extends('layouts.chatbot')
 
-@section('title', 'Konsultasi AI')
+@section('title', 'Konsultasi parfum')
 
 @section('content')
+    <div class="chat-page" x-data="chatbot()">
+        @include('components.chatbot.header')
 
-  @include('components.chatbot.header')
-
-  <div class="flex-1 flex items-start justify-center px-4 pb-6">
-
-    <div
-      class="w-full max-w-[860px] bg-white rounded-[32px] shadow-[0_8px_40px_rgba(6,78,59,0.10)] overflow-hidden flex flex-col"
-      style="height:80vh" x-data="chatbot()" x-init="init()">
-
-      @include('components.chatbot.message')
-
-      @include('components.chatbot.input')
-
-      @include('components.chatbot.delete')
-      @push('scripts')
-        <script>
-          window.chatbotConfig = {
-            endpoint: "{{ route('chatbot.message') }}"
-          };
-        </script>
-
-        <script src="{{ secure_asset('js/chatbot.js') }}"></script>
-      @endpush
+        <main class="chat-workspace" aria-labelledby="chat-title">
+            <section class="chat-panel">
+                <header class="chat-panel-heading">
+                    <div>
+                        <h1 id="chat-title">Konsultasi dengan Pena</h1>
+                        <p>Asisten parfum Penahero</p>
+                    </div>
+                    @include('components.chatbot.delete')
+                </header>
+                @include('components.chatbot.message')
+                @include('components.chatbot.input')
+            </section>
+        </main>
     </div>
 
-  </div>
-
+    @push('scripts')
+        <script>
+            window.chatbotConfig = {
+                endpoint: "{{ route('chatbot.message', [], false) }}",
+                clearEndpoint: "{{ route('chatbot.clear', [], false) }}"
+            };
+        </script>
+        <script src="{{ asset('js/chatbot.js') }}"></script>
+    @endpush
 @endsection

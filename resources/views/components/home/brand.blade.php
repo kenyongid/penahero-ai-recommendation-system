@@ -116,8 +116,10 @@
                 {{-- ================= PRAYER ================= --}}
                 @if($aboutPrayer)
 
-                    <img src="{{ asset('storage/' . $aboutPrayer->image) }}" alt="{{ $aboutPrayer->name }}"
+                    @if($aboutPrayer->publicImageUrl())
+                        <img src="{{ $aboutPrayer->publicImageUrl() }}" alt="{{ $aboutPrayer->name }}"
                         class="absolute left-6 top-1/2 -translate-y-1/2 z-30 w-64 rounded-[40px] bg-white p-5 rotate-[-16deg] shadow-[0_35px_70px_rgba(0,0,0,.18)] transition-all duration-700 hover:rotate-[-6deg] hover:-translate-y-[58%] hover:scale-105">
+                    @endif
 
                     <div class="absolute right-16 top-72 z-40 w-56 rounded-3xl bg-white/80 backdrop-blur-xl p-5 shadow-xl">
 
@@ -141,8 +143,10 @@
                 {{-- ================= SIGNATURE ================= --}}
                 @if($aboutSignature)
 
-                    <img src="{{ asset('storage/' . $aboutSignature->image) }}" alt="{{ $aboutSignature->name }}"
+                    @if($aboutSignature->publicImageUrl())
+                        <img src="{{ $aboutSignature->publicImageUrl() }}" alt="{{ $aboutSignature->name }}"
                         class="absolute left-1/2 bottom-0 -translate-x-1/2 z-20 w-64 rounded-[40px] bg-white p-5 rotate-[9deg] shadow-[0_35px_70px_rgba(0,0,0,.18)] transition-all duration-700 hover:rotate-0 hover:scale-105">
+                    @endif
 
                     <div
                         class="absolute left-1/2 bottom-10 translate-x-14 z-40 w-56 rounded-3xl bg-white/80 backdrop-blur-xl p-5 shadow-xl">
@@ -168,7 +172,8 @@
                 {{-- ================= NOSE NEVER LIE ================= --}}
                 @if($aboutNoseNeverLie)
 
-                    <img src="{{ asset('storage/' . $aboutNoseNeverLie->image) }}" alt="{{ $aboutNoseNeverLie->name }}"
+                    @if($aboutNoseNeverLie->publicImageUrl())
+                        <img src="{{ $aboutNoseNeverLie->publicImageUrl() }}" alt="{{ $aboutNoseNeverLie->name }}"
                         class="absolute
                                             right-4
                                             top-8
@@ -183,6 +188,7 @@
                                             duration-700
                                             hover:rotate-[5deg]
                                             hover:scale-105">
+                    @endif
 
                     <div class="absolute
 

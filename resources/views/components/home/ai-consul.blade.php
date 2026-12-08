@@ -198,9 +198,9 @@
 
                                     <div class="flex gap-4">
 
-                                        @if($aiRecommendation && $aiRecommendation->image)
+                                        @if($aiRecommendation && $aiRecommendation->publicImageUrl())
 
-                                            <img src="{{ asset('storage/' . $aiRecommendation->image) }}"
+                                            <img src="{{ $aiRecommendation->publicImageUrl() }}"
                                                 alt="{{ $aiRecommendation->name }}"
                                                 class="w-16 h-24 object-contain transition duration-500 hover:scale-105">
 

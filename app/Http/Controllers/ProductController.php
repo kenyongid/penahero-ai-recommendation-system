@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\ProductReview;
 
 class ProductController extends Controller
 {
@@ -10,13 +11,19 @@ class ProductController extends Controller
     {
         $product = Product::with('category')
             ->where('slug', $slug)
+            ->where('status', 'active')
             ->firstOrFail();
 
         $relatedProducts = $this->getRelatedProducts($product);
+        $verifiedReviews = ProductReview::verifiedPurchase()->where('product_id', $product->id);
+        $ratingSummary = (clone $verifiedReviews)->selectRaw('COUNT(*) AS total, AVG(rating) AS average')->first();
+        $reviews = $verifiedReviews->latest('updated_at')->latest('id')->limit(6)->get();
 
         return view('products.show', compact(
             'product',
-            'relatedProducts'
+            'relatedProducts',
+            'ratingSummary',
+            'reviews',
         ));
     }
 

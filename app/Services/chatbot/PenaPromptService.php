@@ -161,6 +161,8 @@ class PenaPromptService
 
     public function buildSingleProductPrompt(Product $product): string
     {
+        $occasions = implode(', ', (array) $product->occasions);
+
         return <<<DETAILS
         Nama:
         {$product->name}
@@ -188,6 +190,9 @@ class PenaPromptService
 
         Base Notes:
         {$product->notes_base}
+
+        Cocok untuk:
+        {$occasions}
         DETAILS;
     }
 

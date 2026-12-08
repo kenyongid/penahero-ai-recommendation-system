@@ -5,13 +5,8 @@ namespace App\Services\chatbot;
 use App\Models\ChatSession;
 use App\Models\Product;
 use App\Services\ChromaService;
-use App\Services\Chatbot\ConversationService;
 use App\Services\GeminiChatService;
 use App\Services\GeminiEmbeddingService;
-use App\Services\Chatbot\PenaPromptService;
-use App\Services\Chatbot\RecommendationService;
-use App\Services\Chatbot\PreferenceExtractorService;
-use App\Services\Chatbot\CandidateRankingService;
 use Illuminate\Support\Facades\Log;
 
 class RagChatService

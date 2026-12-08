@@ -3,21 +3,134 @@
 
 @section('content')
 
-{{-- Stats --}}
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
-  @foreach([
-    ['🌿', 'Total Produk',   $stats['total_products'],   'Parfum aktif'],
-    ['🏷️', 'Total Kategori', $stats['total_categories'], 'Lini koleksi'],
-    ['💬', 'Total Chat',     $stats['total_chats'],      'Konsultasi AI'],
-  ] as [$icon, $label, $val, $sub])
-  <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-    <div class="text-2xl mb-3">{{ $icon }}</div>
-    <div class="text-xs font-medium uppercase tracking-wider text-gray-400 mb-2">{{ $label }}</div>
-    <div class="font-serif text-4xl font-light text-[#064E3B] mb-1">{{ $val }}</div>
-    <div class="text-xs text-gray-400">{{ $sub }}</div>
-  </div>
-  @endforeach
+@php($reportFilters = ['mode' => $mode, 'period' => $period, 'date' => $date->format('Y-m-d')])
+
+<header class="report-heading">
+    <h1>Dashboard toko</h1>
+    <a class="report-button" href="{{ route('admin.orders', ['mode' => $mode]) }}">Lihat pesanan</a>
+</header>
+
+<div class="report-mode-bar">
+    <nav class="report-tabs" aria-label="Sumber data laporan">
+        <a href="{{ route('admin.dashboard', [...$reportFilters, 'mode' => 'store']) }}" @if($mode === 'store') aria-current="page" @endif>Penjualan toko</a>
+        <a href="{{ route('admin.dashboard', [...$reportFilters, 'mode' => 'sandbox']) }}" @if($mode === 'sandbox') aria-current="page" @endif>Midtrans Sandbox</a>
+    </nav>
+    <p class="muted">
+        @if($paymentMode)
+            Koneksi Midtrans aktif di {{ $paymentMode === 'sandbox' ? 'Sandbox' : 'Production' }}.
+        @else
+            Midtrans belum dikonfigurasi.
+        @endif
+    </p>
 </div>
+
+@include('components.orders.live', [
+    'statusUrl' => route('admin.orders.status'),
+    'revision' => $paymentRevision,
+    'liveLabel' => 'Data pesanan diperbarui otomatis.',
+])
+
+<div class="report-stats">
+    @foreach([
+        [$mode === 'sandbox' ? 'Pembayaran uji lunas' : 'Penjualan lunas', 'Rp '.number_format($report['revenue'], 0, ',', '.'), $report['label']],
+        [$mode === 'sandbox' ? 'Pesanan uji lunas' : 'Pesanan lunas', number_format($report['count'], 0, ',', '.'), $report['label']],
+        ['Menunggu pembayaran', $stats['pending_orders'], 'Semua periode'],
+        ['Produk', $stats['total_products'], $stats['total_categories'].' koleksi'],
+        ['Konsultasi', $stats['total_chats'], 'Sesi chatbot'],
+    ] as [$label, $value, $scope])
+        <article class="report-stat">
+            <h2>{{ $label }}</h2>
+            <strong>{{ $value }}</strong>
+            <p>{{ $scope }}</p>
+        </article>
+    @endforeach
+</div>
+
+<section class="sales-panel" aria-labelledby="sales-title" data-print-report>
+    <div class="report-print-brand">
+        <img src="{{ asset('images/logo.png') }}" alt="Penahero">
+        <span>{{ $mode === 'sandbox' ? 'Midtrans Sandbox' : 'Penjualan toko' }}</span>
+    </div>
+    <header class="sales-panel-head">
+        <div>
+            <h2 id="sales-title">{{ $mode === 'sandbox' ? 'Rekap pembayaran uji' : 'Rekap penjualan' }}</h2>
+            <p>{{ $report['label'] }} · WIB</p>
+        </div>
+        <div class="sales-panel-controls">
+            <nav class="report-tabs" aria-label="Periode penjualan">
+                @foreach(['week' => 'Mingguan', 'month' => 'Bulanan', 'year' => 'Tahunan'] as $key => $name)
+                    <a href="{{ route('admin.dashboard', [...$reportFilters, 'period' => $key]) }}" @if($key === $period) aria-current="page" @endif>{{ $name }}</a>
+                @endforeach
+            </nav>
+            <button type="button" class="report-button report-print-button" onclick="window.print()">Cetak PDF</button>
+        </div>
+    </header>
+
+    <dl class="report-print-totals">
+        <div><dt>Total subtotal produk</dt><dd>Rp {{ number_format($report['revenue'], 0, ',', '.') }}</dd></div>
+        <div><dt>Pesanan lunas</dt><dd>{{ number_format($report['count'], 0, ',', '.') }}</dd></div>
+    </dl>
+
+    <div class="sales-legend"><span aria-hidden="true"></span> {{ $mode === 'sandbox' ? 'Subtotal produk dari pesanan uji lunas' : 'Subtotal produk dari pesanan lunas' }}</div>
+    @if(!$report['count'])
+        <p class="sales-empty">Belum ada pesanan lunas pada periode ini.</p>
+    @endif
+    <ul class="sales-chart" aria-label="Grafik penjualan per interval">
+        @foreach($report['buckets'] as $bucket)
+            <li>
+                <span>{{ $bucket['label'] }}</span>
+                <div class="sales-track" aria-hidden="true">
+                    <span style="--sales-width: {{ 100 * $bucket['revenue'] / $report['peak'] }}%"></span>
+                </div>
+                <strong>Rp {{ number_format($bucket['revenue'], 0, ',', '.') }}</strong>
+                <span class="sales-order-count">{{ $bucket['count'] }} pesanan</span>
+            </li>
+        @endforeach
+    </ul>
+
+    <div class="sales-products">
+        <h3 id="sales-products-title">Penjualan per parfum</h3>
+        <table aria-labelledby="sales-products-title">
+            <thead>
+                <tr>
+                    <th scope="col">Parfum</th>
+                    <th scope="col">Unit</th>
+                    <th scope="col">Pesanan</th>
+                    <th scope="col">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($report['products'] as $productSales)
+                    <tr>
+                        <th scope="row">{{ $productSales['name'] }}</th>
+                        <td>{{ number_format($productSales['units'], 0, ',', '.') }}</td>
+                        <td>{{ number_format($productSales['orders'], 0, ',', '.') }}</td>
+                        <td>Rp {{ number_format($productSales['revenue'], 0, ',', '.') }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="4">Belum ada rincian parfum pada periode ini.</td></tr>
+                @endforelse
+            </tbody>
+            @if($report['products'])
+                <tfoot>
+                    <tr>
+                        <th scope="row">Total rincian</th>
+                        <td>{{ number_format(array_sum(array_column($report['products'], 'units')), 0, ',', '.') }}</td>
+                        <td></td>
+                        <td>Rp {{ number_format(array_sum(array_column($report['products'], 'revenue')), 0, ',', '.') }}</td>
+                    </tr>
+                </tfoot>
+            @endif
+        </table>
+    </div>
+
+    <nav class="report-navigation" aria-label="Perpindahan periode laporan">
+        <a href="{{ route('admin.dashboard', [...$reportFilters, 'date' => $report['previous']]) }}">← Periode sebelumnya</a>
+        @if($report['next'] <= $today->format('Y-m-d'))
+            <a href="{{ route('admin.dashboard', [...$reportFilters, 'date' => $report['next']]) }}">Periode berikutnya →</a>
+        @endif
+    </nav>
+</section>
 
 {{-- Recent Products --}}
 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
@@ -28,6 +141,9 @@
 <div class="bg-white rounded-2xl border border-gray-100 p-5">
 
     <form method="GET" class="flex flex-col md:flex-row gap-3">
+        <input type="hidden" name="mode" value="{{ $mode }}">
+        <input type="hidden" name="period" value="{{ $period }}">
+        <input type="hidden" name="date" value="{{ $date->format('Y-m-d') }}">
 
         <input
             type="text"
@@ -57,19 +173,18 @@
         </tr>
       </thead>
       <tbody class="divide-y divide-gray-50">
-        @foreach($products->take(5) as $product)
+        @forelse($products as $product)
         <tr class="hover:bg-gray-50/50 transition-colors">
 
           {{-- Kolom Produk: gambar + nama + harga --}}
           <td class="px-6 py-4">
             <div class="flex items-center gap-3">
               <div class="w-10 h-[52px] rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
-                <img
-                  src="{{ $product->image
-                          ? Storage::url($product->image)
-                          : asset('images/no-image.jpg') }}"
-                  alt="{{ $product->name }}"
-                  class="w-full h-full object-cover">
+                @if($imageUrl = $product->publicImageUrl())
+                  <img src="{{ $imageUrl }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                @else
+                  <span class="flex h-full items-center justify-center text-center text-[10px] text-gray-500">Tanpa foto</span>
+                @endif
               </div>
 
               <div>
@@ -103,7 +218,9 @@
           </td>
 
         </tr>
-        @endforeach
+        @empty
+        <tr><td colspan="4" class="px-6 py-4">Tidak ada produk yang cocok.</td></tr>
+        @endforelse
       </tbody>
     </table>
   </div>

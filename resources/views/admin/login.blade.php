@@ -5,11 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login Admin — Penahero</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
-<script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 <style>body{font-family:'DM Sans',sans-serif}.font-serif{font-family:'Cormorant Garamond',serif}</style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-[#064E3B] via-[#0F766E] to-[#064E3B] flex items-center justify-center px-4">
+<body class="min-h-screen bg-linear-to-br from-[#064E3B] via-[#0F766E] to-[#064E3B] flex items-center justify-center px-4">
 
 <div class="w-full max-w-[400px] bg-white rounded-3xl shadow-2xl p-12">
   <div class="text-center mb-10">

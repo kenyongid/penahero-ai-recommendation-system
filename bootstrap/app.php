@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
 
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->preventRequestForgery(except: ['payments/midtrans/notification']);
 
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,

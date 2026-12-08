@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Sleep;
-use App\Services\Chatbot\RagChatService;
+use App\Services\chatbot\RagChatService;
 use PhpParser\Builder\Function_;
 
 class EvaluateRagasCommand extends Command

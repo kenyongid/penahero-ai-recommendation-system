@@ -64,6 +64,13 @@ class ChatbotController extends Controller
         return view('chatbot');
     }
 
+    public function clear(Request $request)
+    {
+        $request->session()->forget(ConversationService::SESSION_KEY);
+
+        return response()->noContent();
+    }
+
     public function message(Request $request): JsonResponse
     {
         $request->validate([
@@ -184,6 +191,15 @@ class ChatbotController extends Controller
                 'trace' => $e->getTraceAsString(),
             ]);
 
+            if (in_array($e->getCode(), [401, 403], true)) {
+                return response()->json([
+                    'message' => 'Afwan, Pena belum bisa menjawab karena akses ke layanan AI belum aktif.',
+                    'recommendations' => [],
+                    'next_step' => 0,
+                    'error' => true,
+                ]);
+            }
+
             if ($this->isRateLimitError($e)) {
                 return response()->json([
                     'message' => 'Afwan, Pena lagi kebanjiran permintaan! 🙏 Ini bukan soal produknya, tapi jatah harian AI kita lagi penuh. Afwan  Coba lagi beberapa saat lagi jazakumullah khairan.',
@@ -195,7 +211,7 @@ class ChatbotController extends Controller
 
             return response()->json([
                 'message' =>
-                    "Afwan, saat ini Pena sedang melayani cukup banyak permintaan sehingga membutuhkan sedikit waktu untuk merespons.\n\nSilakan coba beberapa saat lagi, insyaAllah saya siap membantu memilihkan parfum yang paling sesuai untukmu. 🌿",
+                    'Afwan, Pena belum bisa memproses pesanmu saat ini. Silakan coba lagi sebentar.',
                 'recommendations' => [],
                 'next_step' => 0,
                 'error' => true,
@@ -236,7 +252,7 @@ class ChatbotController extends Controller
 
         session([ConversationService::SESSION_KEY . '.active_product_id' => $product->id]);
 
-        $message = "Aku lihat kamu tertarik dengan {$product->name}! 🌿\n\n"
+        $message = "Assalamu’alaikum! 👋 Aku Pena. Kamu tertarik dengan {$product->name}! 🌿\n\n"
             . "Parfum ini masuk kategori {$product->fragrance_family}, salah satu favorit karena karakter aromanya yang khas. "
             . "Rencananya buat kamu sendiri, atau mau dijadiin hadiah untuk seseorang?";
 

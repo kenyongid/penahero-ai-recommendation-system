@@ -30,8 +30,10 @@
                         </div>
                         {{-- Image --}}
                         <div class="relative aspect-[4/5] bg-gradient-to-b {{ $product->gradient_class }} flex items-center justify-center">
-                            <img src="{{ Storage::url($product->image) }}"
+                            @if($product->publicImageUrl())
+                                <img src="{{ $product->publicImageUrl() }}"
                                 class="h-72 object-contain transition duration-500 group-hover:scale-110">
+                            @endif
 
                         </div>
 

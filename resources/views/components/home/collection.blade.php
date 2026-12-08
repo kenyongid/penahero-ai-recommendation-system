@@ -77,8 +77,10 @@
                         <div
                             class="aspect-[3/4] rounded-2xl bg-gradient-to-b {{ $product->gradient_class }} flex items-center justify-center">
 
-                            <img src="{{ Storage::url($product->image) }}"
+                            @if($product->publicImageUrl())
+                                <img src="{{ $product->publicImageUrl() }}"
                                 class="h-52 object-contain group-hover:scale-110 transition duration-500">
+                            @endif
 
                         </div>
 
@@ -154,8 +156,10 @@
                         <div
                             class="aspect-[3/4] rounded-2xl bg-gradient-to-b {{ $product->gradient_class }} flex items-center justify-center">
 
-                            <img src="{{ Storage::url($product->image) }}"
+                            @if($product->publicImageUrl())
+                                <img src="{{ $product->publicImageUrl() }}"
                                 class="h-52 object-contain group-hover:scale-110 transition duration-500">
+                            @endif
 
                         </div>
 
@@ -230,8 +234,10 @@
                         <div
                             class="aspect-[3/4] rounded-2xl bg-gradient-to-b {{ $product->gradient_class }} flex items-center justify-center">
 
-                            <img src="{{ Storage::url($product->image) }}"
+                            @if($product->publicImageUrl())
+                                <img src="{{ $product->publicImageUrl() }}"
                                 class="h-52 object-contain group-hover:scale-110 transition duration-500">
+                            @endif
 
                         </div>
 

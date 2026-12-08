@@ -12,6 +12,10 @@ class CatalogController extends Controller
     {
         $query = Product::with('category')->where('status', 'active');
 
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->integer('category'));
+        }
+
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")

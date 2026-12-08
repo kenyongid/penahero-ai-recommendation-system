@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Chatbot;
+namespace App\Services\chatbot;
 
 use App\Models\Product;
 

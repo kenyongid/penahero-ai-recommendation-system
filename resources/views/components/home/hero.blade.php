@@ -98,8 +98,8 @@ Solusi:
                         {{-- Hero Product --}}
                         <a href="{{ route('product.show', $heroProduct->slug) }}" class="block group">
 
-                            @if($heroProduct->image)
-                                <img src="{{ asset('storage/' . $heroProduct->image) }}" alt="{{ $heroProduct->name }}"
+                            @if($heroProduct->publicImageUrl())
+                                <img src="{{ $heroProduct->publicImageUrl() }}" alt="{{ $heroProduct->name }}"
                                     class="mx-auto h-64 sm:h-80 w-auto object-contain drop-shadow-2xl group-hover:scale-105 transition-transform duration-500">
                             @else
                                 <div
@@ -120,8 +120,8 @@ Solusi:
                                 @foreach($heroCards->take(4) as $card)
                                     <a href="{{ route('product.show', $card->slug) }}"
                                         class="flex-shrink-0 w-28 bg-white/15 backdrop-blur rounded-2xl overflow-hidden hover:bg-white/25 transition-colors">
-                                        @if($card->image)
-                                            <img src="{{ asset('storage/' . $card->image) }}" alt="{{ $card->name }}"
+                                        @if($card->publicImageUrl())
+                                            <img src="{{ $card->publicImageUrl() }}" alt="{{ $card->name }}"
                                                 class="w-full h-20 object-cover">
                                         @else
                                             <div
@@ -156,8 +156,8 @@ Solusi:
                     <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-30">
                         <a href="{{ route('product.show', $heroProduct->slug) }}" class="group block">
 
-                            @if($heroProduct->image)
-                                <img src="{{ asset('storage/' . $heroProduct->image) }}" alt="{{ $heroProduct->name }}"
+                            @if($heroProduct->publicImageUrl())
+                                <img src="{{ $heroProduct->publicImageUrl() }}" alt="{{ $heroProduct->name }}"
                                     class="h-[480px] xl:h-[540px] w-auto object-contain drop-shadow-2xl
                                                     transition-all duration-700 group-hover:scale-105 group-hover:rotate-1">
                             @else
@@ -187,8 +187,8 @@ Solusi:
                             <div
                                 class="w-[155px] xl:w-[170px] rounded-3xl overflow-hidden bg-white shadow-xl hover:-translate-y-3 transition-all duration-500">
                                 <div class="aspect-[3/4] relative">
-                                    @if($heroCards[0]->image)
-                                        <img src="{{ asset('storage/' . $heroCards[0]->image) }}"
+                                    @if($heroCards[0]->publicImageUrl())
+                                        <img src="{{ $heroCards[0]->publicImageUrl() }}"
                                             alt="{{ $heroCards[0]->name }}"
                                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                                     @else
@@ -218,8 +218,8 @@ Solusi:
                             <div
                                 class="w-[155px] xl:w-[170px] rounded-3xl overflow-hidden bg-white shadow-xl hover:-translate-y-3 transition-all duration-500">
                                 <div class="aspect-[3/4] relative">
-                                    @if($heroCards[1]->image)
-                                        <img src="{{ asset('storage/' . $heroCards[1]->image) }}"
+                                    @if($heroCards[1]->publicImageUrl())
+                                        <img src="{{ $heroCards[1]->publicImageUrl() }}"
                                             alt="{{ $heroCards[1]->name }}"
                                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                                     @else
@@ -249,8 +249,8 @@ Solusi:
                             <div
                                 class="w-[155px] xl:w-[170px] rounded-3xl overflow-hidden bg-white shadow-xl hover:-translate-y-3 transition-all duration-500">
                                 <div class="aspect-[3/4] relative">
-                                    @if($heroCards[2]->image)
-                                        <img src="{{ asset('storage/' . $heroCards[2]->image) }}"
+                                    @if($heroCards[2]->publicImageUrl())
+                                        <img src="{{ $heroCards[2]->publicImageUrl() }}"
                                             alt="{{ $heroCards[2]->name }}"
                                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                                     @else
@@ -280,8 +280,8 @@ Solusi:
                             <div
                                 class="w-[155px] xl:w-[170px] rounded-3xl overflow-hidden bg-white shadow-xl hover:-translate-y-3 transition-all duration-500">
                                 <div class="aspect-[3/4] relative">
-                                    @if($heroCards[3]->image)
-                                        <img src="{{ asset('storage/' . $heroCards[3]->image) }}"
+                                    @if($heroCards[3]->publicImageUrl())
+                                        <img src="{{ $heroCards[3]->publicImageUrl() }}"
                                             alt="{{ $heroCards[3]->name }}"
                                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                                     @else

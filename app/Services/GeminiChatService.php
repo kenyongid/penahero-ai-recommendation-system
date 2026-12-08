@@ -15,6 +15,10 @@ class GeminiChatService
 
     public function chat($prompt)
     {
+        if (blank($this->apiKey)) {
+            throw new \RuntimeException('GEMINI_API_KEY belum diatur.', 401);
+        }
+
         $response = Http::timeout(90)
                         ->connectTimeout(10)
                         ->post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key={$this->apiKey}",
@@ -32,7 +36,7 @@ class GeminiChatService
             );
 
         if (!$response->successful()) {
-            throw new \Exception($response->body());
+            throw new \Exception($response->body(), $response->status());
         }
 
         return $response['candidates'][0]['content']['parts'][0]['text'];

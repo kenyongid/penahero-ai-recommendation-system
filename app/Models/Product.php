@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Product extends Model
 {
@@ -31,6 +32,17 @@ class Product extends Model
     public function formattedPrice(): string
     {
         return 'Rp ' . number_format($this->price, 0, ',', '.');
+    }
+
+    public function publicImageUrl(): ?string
+    {
+        if ($this->image && Storage::disk('public')->exists($this->image)) {
+            return asset('storage/' . $this->image);
+        }
+
+        $bundledImage = 'images/' . $this->slug . '.png';
+
+        return is_file(public_path($bundledImage)) ? asset($bundledImage) : null;
     }
     
 }

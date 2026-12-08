@@ -1,28 +1,13 @@
-<div class="messages flex-1 overflow-y-auto p-7 flex flex-col gap-5" id="chatMessages">
-
+<div class="chat-messages" id="chatMessages" role="log" aria-label="Percakapan dengan Pena" tabindex="0">
     @include('components.chatbot.welcome')
 
-
-    <template x-for="msg in messages" :key="msg.role + '-' + msg.text + '-' + Math.random()">
-
-        <div :class="msg.role === 'user'
-                ? 'self-end flex flex-col items-end gap-1 max-w-[72%]'
-                : 'flex flex-col gap-1 max-w-[80%]'">
-
-            <div class="text-xs text-gray-400 font-medium" x-text="msg.role === 'user' ? 'Kamu' : '✨ Pena'">
-            </div>
-
-            <div :class="msg.role === 'user'
-                    ? 'bg-[#0F766E] text-white rounded-2xl rounded-tr-sm px-5 py-4 text-[15px] leading-relaxed'
-                    : 'bg-[#F8F9FA] rounded-2xl rounded-tl-sm px-5 py-4 text-gray-700 text-[15px] leading-relaxed'">
-                <p x-text="msg.text" class="whitespace-pre-line"></p>
-            </div>
-
+    <template x-for="(msg, i) in messages" :key="i">
+        <article class="chat-message" :class="{ 'chat-message-user': msg.role === 'user' }">
+            <div class="chat-sender" x-text="msg.role === 'user' ? 'Kamu' : 'Pena'"></div>
+            <p class="chat-message-text" x-text="msg.text"></p>
             @include('components.chatbot.recommendation-card')
-
-        </div>
+        </article>
     </template>
 
     @include('components.chatbot.typing')
-
 </div>

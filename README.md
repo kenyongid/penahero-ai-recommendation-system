@@ -7,6 +7,31 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Menjalankan Penahero
+
+Proyek memakai Laravel 13, PHP 8.4.1 atau lebih baru (diuji dengan PHP 8.5.13), dan Node.js minimal 22.12. Jalankan dari folder proyek setelah menyiapkan `.env` dan koneksi database.
+
+```sh
+composer install
+npm ci
+npm run build
+php artisan serve
+```
+
+Saat mengganti versi PHP di Laragon, atur `curl.cainfo` dan `openssl.cafile` di `php.ini` yang digunakan server ke path absolut [bundle CA](https://curl.se/docs/caextract.html). Muat ulang server Penahero agar sambungan HTTPS ke Midtrans dapat diverifikasi.
+
+## Pembayaran Penahero dengan Midtrans Snap
+
+Isi `MIDTRANS_SERVER_KEY` dan `MIDTRANS_SIGNATURE_SECRET_KEY` di `.env` dengan [Access Keys](https://docs.midtrans.com/docs/access-keys) dari lingkungan Midtrans yang sama. Server Key memerlukan izin **Snap Checkout · Write** untuk membuat sesi dan **Core API · Read** untuk memeriksa pembayaran. Pertahankan `MIDTRANS_IS_PRODUCTION=false` untuk pengujian. Jalankan `php artisan migrate` dan `php artisan config:clear`.
+
+Di Midtrans Dashboard, arahkan Payment Notification URL ke `https://domain-toko/payments/midtrans/notification` agar Midtrans dapat mengirim perubahan status meskipun pelanggan dan admin sedang menutup halaman. Untuk pengujian di localhost, halaman nota dan panel admin yang terbuka memeriksa status melalui API Midtrans.
+
+Menu **Pesanan** menampilkan nota yang dibuka pada sesi browser tersebut. Untuk membuka nota di perangkat lain, masukkan nomor nota atau ID pesanan serta nomor telepon penerima. Pembeli dapat menulis atau memperbarui ulasan dari nota pesanan lunas.
+
+Checkout dari keranjang langsung membuka form penerima dan pembayaran di Snap. Midtrans menagih subtotal produk. Toko mengonfirmasi ongkir secara terpisah. Data penerima dikirim lewat webhook. Jika webhook belum masuk, admin dapat mencatat data yang kosong dari notifikasi pesanan Midtrans.
+
+Dashboard admin mempunyai rekap **Penjualan toko** dan **Midtrans Sandbox**. Saat koneksi Sandbox aktif, dashboard membuka rekap uji secara default dan beranda memberi label **Ulasan uji Sandbox** pada ulasan dari pesanan uji lunas. Rekap penjualan toko memakai pesanan Production dan pesanan manual.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:

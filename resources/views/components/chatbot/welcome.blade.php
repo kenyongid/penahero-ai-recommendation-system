@@ -1,14 +1,11 @@
-{{-- Welcome — cuma tampil kalau belum ada pesan sama sekali --}}
-<template x-if="messages.length === 0">
-  <div class="flex flex-col gap-1 max-w-[78%]">
-    <div class="text-xs text-gray-400 font-medium flex items-center gap-1.5">
-      <span class="text-[#0F766E]">✨</span> Pena — Asisten AI Penahero
-    </div>
-    <div class="bg-[#F8F9FA] rounded-2xl rounded-tl-sm px-5 py-4 text-gray-700 text-[15px] leading-relaxed">
-      Assalamualaikum! hero👋 Ceritakan aroma, suasana, atau momen favoritmu, dan insyallah pena akan membantu
-      menemukan
-      parfum Penahero
-      yang cocok dengan aktivitas mu.
-    </div>
-  </div>
+<template x-if="messages.length === 0 && !loading">
+    <section class="chat-welcome">
+        <h2>Assalamu’alaikum!</h2>
+        <p>Ceritakan aroma yang kamu suka atau momen yang sedang kamu siapkan. Pena akan bantu memilihkan parfum yang cocok.</p>
+        <div class="chat-chips" aria-label="Saran pertanyaan">
+            @foreach(['Parfum segar untuk kerja', 'Rekomendasi parfum untuk hadiah', 'Aroma lembut untuk sehari-hari'] as $prompt)
+                <button type="button" @click="sendChip(@js($prompt))">{{ $prompt }}</button>
+            @endforeach
+        </div>
+    </section>
 </template>

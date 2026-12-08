@@ -36,8 +36,11 @@
                                     <div
                                         class="w-14 h-16 rounded-xl overflow-hidden bg-gray-100 border border-gray-100 flex-shrink-0">
 
-                                        <img src="{{ $product->image ? Storage::url($product->image) : asset('images/no-image.jpg') }}"
-                                            alt="{{ $product->name }}" class="w-full h-full object-cover">
+                                        @if($imageUrl = $product->publicImageUrl())
+                                            <img src="{{ $imageUrl }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                                        @else
+                                            <span class="flex h-full items-center justify-center text-center text-xs text-gray-500">Tanpa foto</span>
+                                        @endif
 
                                     </div>
 

@@ -3,91 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin Penahero')</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        emeraldPrimary: '#0F766E',
-                        emeraldDark: '#064E3B',
-                        goldAccent: '#D4AF37'
-                    },
-                    fontFamily: {
-                        serif: ['Cormorant Garamond', 'serif'],
-                        sans: ['DM Sans', 'sans-serif']
-                    }
-                }
-            }
-        }
-    </script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/storefront.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     @stack('styles')
 </head>
 
-<body class="bg-gray-50 font-sans">
+<body class="admin-surface font-sans">
 
-    {{-- Navbar Admin --}}
-    <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
-
-        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-
-            <a href="{{ route('admin.dashboard') }}"
-               class="font-serif text-2xl font-bold text-emeraldDark">
-                PENA<span class="text-goldAccent">HERO</span>
-
-                <span class="text-xs font-sans text-gray-400 ml-1">
-                    Admin
-                </span>
-            </a>
-
-            <div class="flex items-center gap-2">
-
-                <a href="{{ route('admin.dashboard') }}"
-                   class="px-4 py-2 rounded-full text-sm
-                   {{ request()->routeIs('admin.dashboard')
-                        ? 'bg-emerald-50 text-emeraldPrimary font-medium'
-                        : 'text-gray-500 hover:text-emeraldDark' }}">
-                    Dashboard
-                </a>
-
-                <a href="{{ route('admin.products.index') }}"
-                   class="px-4 py-2 rounded-full text-sm
-                   {{ request()->routeIs('admin.products.*')
-                        ? 'bg-emerald-50 text-emeraldPrimary font-medium'
-                        : 'text-gray-500 hover:text-emeraldDark' }}">
-                    Produk
-                </a>
-
-                <a href="{{ route('admin.chat-history') }}"
-                   class="px-4 py-2 rounded-full text-sm
-                   {{ request()->routeIs('admin.chat-history')
-                        ? 'bg-emerald-50 text-emeraldPrimary font-medium'
-                        : 'text-gray-500 hover:text-emeraldDark' }}">
-                    Riwayat Chat
-                </a>
-
-                <form action="{{ route('admin.logout') }}"
-                      method="POST">
-                    @csrf
-
-                    <button type="submit"
-                            class="ml-2 px-4 py-2 text-sm border rounded-full border-gray-200 text-gray-500 hover:text-red-600 hover:border-red-200">
-                        Keluar
-                    </button>
-                </form>
-
-            </div>
-
+    <header class="admin-header">
+        <div class="admin-header-inner">
+            <a class="brand-logo" href="{{ route('admin.dashboard') }}"><img src="{{ asset('images/logo.png') }}" alt="Penahero"></a>
+            <nav class="admin-nav" aria-label="Navigasi admin">
+                @foreach([
+                    ['admin.dashboard', 'admin.dashboard', 'Dashboard'],
+                    ['admin.products.index', 'admin.products.*', 'Produk'],
+                    ['admin.orders', 'admin.orders*', 'Pesanan'],
+                    ['admin.chat-history', 'admin.chat-history', 'Riwayat chat'],
+                ] as [$route, $pattern, $label])
+                    <a href="{{ route($route) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>
+                @endforeach
+            </nav>
+            <form action="{{ route('admin.logout') }}" method="post" class="admin-logout">
+                @csrf
+                <button type="submit">Keluar</button>
+            </form>
         </div>
-
-    </nav>
+    </header>
 
     {{-- Flash Message --}}
     @if(session('success'))
@@ -99,7 +49,7 @@
     @endif
 
     {{-- Content --}}
-    <main class="max-w-7xl mx-auto px-6 py-8">
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
         @yield('content')
     </main>
 

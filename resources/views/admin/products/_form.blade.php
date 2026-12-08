@@ -70,11 +70,15 @@
     Gambar Produk
   </label>
 
-  @if(isset($product) && $product->image)
-    <div class="mb-3">
-      <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}"
-        class="w-32 h-32 object-cover rounded-xl border border-gray-200">
-    </div>
+  @if(isset($product))
+    @if($imageUrl = $product->publicImageUrl())
+      <div class="mb-3">
+        <img src="{{ $imageUrl }}" alt="{{ $product->name }}"
+          class="w-32 h-32 object-cover rounded-xl border border-gray-200">
+      </div>
+    @else
+      <p class="mb-3 text-xs text-gray-500">Foto belum tersedia. Unggah foto produk di bawah.</p>
+    @endif
   @endif
 
   <input type="file" name="image" accept="image/*"
