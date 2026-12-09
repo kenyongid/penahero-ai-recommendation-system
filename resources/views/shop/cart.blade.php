@@ -66,13 +66,35 @@
                 <aside class="order-summary cart-summary">
                     <h2>Ringkasan pesanan</h2>
                     <div class="summary-row"><span>Subtotal produk</span><strong>Rp {{ number_format($subtotal, 0, ',', '.') }}</strong></div>
-                    <p class="muted">Isi data penerima dan bayar di Midtrans. Toko mengonfirmasi ongkir secara terpisah.</p>
+                    @if($paymentMode === 'sandbox')
+                        <p class="cart-payment-note">Mode uji Midtrans Sandbox. Jangan gunakan data pribadi atau kartu asli.</p>
+                    @endif
+                    @if($paymentMode)
+                        <p class="muted">Isi data penerima di bawah, lalu bayar di Midtrans dalam 1 jam sejak pesanan dibuat. Ongkir dikonfirmasi terpisah oleh toko.</p>
+                        <p class="muted">Jika berhenti sebelum membayar, buka kembali pesanan dari menu <a href="{{ route('orders.history') }}">Pesanan</a>.</p>
+                    @else
+                        <p class="cart-payment-note">Pembayaran sedang tidak tersedia. Pilihanmu tetap tersimpan di keranjang.</p>
+                    @endif
                     {{-- START Checkout Midtrans --}}
-                    <form action="{{ route('checkout.place') }}" method="post">
+                    @if($paymentMode)
+                    <form class="cart-recipient-form" action="{{ route('checkout.place') }}" method="post">
                         @csrf
                         <input type="hidden" name="reference" value="{{ $reference }}">
-                        <button class="shop-button light" type="submit">Checkout ke Midtrans <span aria-hidden="true">→</span></button>
+                        <label>Nama penerima
+                            <input name="name" autocomplete="shipping name" maxlength="100" value="{{ old('name') }}" required>
+                            @error('name') <span role="alert">{{ $message }}</span> @enderror
+                        </label>
+                        <label>Nomor telepon
+                            <input name="phone" type="tel" autocomplete="shipping tel" maxlength="24" value="{{ old('phone') }}" required>
+                            @error('phone') <span role="alert">{{ $message }}</span> @enderror
+                        </label>
+                        <label>Alamat pengiriman
+                            <textarea name="address" autocomplete="shipping street-address" maxlength="1000" rows="3" required>{{ old('address') }}</textarea>
+                            @error('address') <span role="alert">{{ $message }}</span> @enderror
+                        </label>
+                        <button class="shop-button light" type="submit">Lanjut ke Midtrans <span aria-hidden="true">→</span></button>
                     </form>
+                    @endif
                     {{-- END Checkout Midtrans --}}
                 </aside>
             </div>

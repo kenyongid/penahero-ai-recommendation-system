@@ -28,6 +28,11 @@ return [
         'production' => env('MIDTRANS_IS_PRODUCTION', false),
     ],
 
+    'gemini' => [
+        'api_key' => env('GEMINI_API_KEY'),
+        'daily_chat_limit' => env('GEMINI_DAILY_CHAT_LIMIT', 300),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

@@ -3,7 +3,7 @@
         aria-controls="chat-reset-confirmation" @click="confirming = !confirming" :disabled="loading">Obrolan baru</button>
     <div id="chat-reset-confirmation" class="chat-reset-panel" x-show="confirming" x-cloak
         @click.outside="confirming = false" @keydown.escape.stop="confirming = false">
-        <p>Mulai obrolan dari awal?</p>
+        <p>Mulai dari awal dan kosongkan obrolan di browser ini? Salinan di server dihapus setelah 30 hari.</p>
         <p class="chat-reset-error" x-show="resetError" role="alert" x-text="resetError"></p>
         <div>
             <button type="button" @click="clearChat()" :disabled="loading">Mulai baru</button>

@@ -1,63 +1,67 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login Admin — Penahero</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
-@vite(['resources/css/app.css', 'resources/js/app.js'])
-<style>body{font-family:'DM Sans',sans-serif}.font-serif{font-family:'Cormorant Garamond',serif}</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login Admin | Penahero</title>
+    @include('layouts.favicon')
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/storefront.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-login.css') }}">
 </head>
-<body class="min-h-screen bg-linear-to-br from-[#064E3B] via-[#0F766E] to-[#064E3B] flex items-center justify-center px-4">
+<body class="storefront admin-login">
+    <main class="login-card" aria-labelledby="login-title">
+        <a class="brand-logo" href="{{ route('home') }}">
+            <img src="{{ asset('images/logo.png') }}" alt="Penahero">
+        </a>
+        <h1 id="login-title">Masuk admin</h1>
+        <p class="muted">Kelola koleksi dan pesanan Penahero.</p>
 
-<div class="w-full max-w-[400px] bg-white rounded-3xl shadow-2xl p-12">
-  <div class="text-center mb-10">
-    <div class="font-serif text-3xl font-bold tracking-[2px] uppercase text-[#064E3B] mb-2">
-      PENA<span class="text-[#D4AF37]">HERO</span>
-    </div>
-    <p class="text-sm text-gray-400">Masuk ke Panel Admin</p>
-  </div>
+        @if(session('error'))
+            <p class="form-error" role="alert">{{ session('error') }}</p>
+        @endif
 
-  @if(session('error'))
-  <div class="bg-red-50 text-red-600 text-sm px-4 py-3 rounded-xl mb-5">{{ session('error') }}</div>
-  @endif
+        <form method="POST" action="{{ route('admin.login.post') }}">
+            @csrf
+            <label for="login-email">Email</label>
+            <input id="login-email" type="email" name="email" value="{{ old('email') }}" autocomplete="username" required
+                @error('email') aria-invalid="true" aria-describedby="login-email-error" @enderror>
+            @error('email')<p id="login-email-error" class="form-error">{{ $message }}</p>@enderror
 
-  {{-- START Form login admin --}}
-  <form method="POST" action="{{ route('admin.login.post') }}" x-data="{ showPass: false }">
-    @csrf
-    <div class="mb-5">
-      <label class="block text-xs font-medium text-gray-500 mb-2">Email</label>
-      <input type="email" name="email" value="{{ old('email', 'admin@penahero.id') }}" required
-             class="w-full px-4 py-3 rounded-xl border-[1.5px] @error('email') border-red-400 @else border-gray-200 @enderror bg-gray-50 text-sm text-gray-800 outline-none focus:border-[#0F766E] focus:bg-white transition-all"
-             placeholder="admin@penahero.id">
-      @error('email')<p class="text-xs text-red-500 mt-1">{{ $message }}</p>@enderror
-    </div>
+            <label for="login-password">Kata sandi</label>
+            <div class="login-password">
+                <input id="login-password" type="password" name="password" autocomplete="current-password" required
+                    @error('password') aria-invalid="true" aria-describedby="login-password-error" @enderror>
+                <button type="button" aria-label="Tampilkan kata sandi" aria-controls="login-password" aria-pressed="false" hidden>
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/>
+                        <circle cx="12" cy="12" r="2.5"/>
+                        <path class="login-eye-slash" d="m4 4 16 16"/>
+                    </svg>
+                </button>
+            </div>
+            @error('password')<p id="login-password-error" class="form-error">{{ $message }}</p>@enderror
 
-    <div class="mb-7 relative">
-      <label class="block text-xs font-medium text-gray-500 mb-2">Password</label>
-      <input :type="showPass ? 'text' : 'password'" name="password" required
-             class="w-full px-4 py-3 pr-11 rounded-xl border-[1.5px] border-gray-200 bg-gray-50 text-sm text-gray-800 outline-none focus:border-[#0F766E] focus:bg-white transition-all"
-             placeholder="••••••••">
-      <button type="button" @click="showPass = !showPass"
-              class="absolute right-3 top-[38px] text-gray-400 hover:text-gray-600 text-xs">
-        <span x-text="showPass ? '🙈' : '👁️'"></span>
-      </button>
-    </div>
+            <label class="login-remember">
+                <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
+                Ingat saya
+            </label>
 
-    <button type="submit" class="w-full py-3.5 bg-[#0F766E] text-white rounded-full text-sm font-medium hover:bg-[#064E3B] transition-all shadow-sm">
-      Masuk ke Dashboard
-    </button>
-  </form>
-  {{-- END Form login admin --}}
+            <button type="submit" class="shop-button">Masuk ke dashboard</button>
+        </form>
 
-  <p class="text-center text-xs text-gray-400 mt-6">
-    Demo: <span class="font-mono text-gray-500">admin@penahero.id</span> / <span class="font-mono text-gray-500">penahero2025</span>
-  </p>
+        <a class="text-link" href="{{ route('home') }}">Kembali ke toko</a>
+    </main>
+    <script>
+        const password = document.getElementById('login-password');
+        const toggle = document.querySelector('.login-password button');
+        toggle.hidden = false;
 
-  <div class="text-center mt-4">
-    <a href="{{ route('home') }}" class="text-xs text-gray-400 hover:text-[#0F766E] transition-colors">← Kembali ke Situs</a>
-  </div>
-</div>
-
+        toggle.addEventListener('click', () => {
+            const showPassword = password.type === 'password';
+            password.type = showPassword ? 'text' : 'password';
+            toggle.setAttribute('aria-pressed', String(showPassword));
+        });
+    </script>
 </body>
 </html>

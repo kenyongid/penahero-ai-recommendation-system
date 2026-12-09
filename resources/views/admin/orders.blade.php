@@ -11,11 +11,14 @@
         <div class="report-mode-bar">
             <nav class="report-tabs" aria-label="Filter pesanan">
                 @foreach([null, 'store', 'sandbox'] as $filter)
-                    <a href="{{ route('admin.orders', ['mode' => $filter]) }}" @if($mode === $filter) aria-current="page" @endif>
+                    <a href="{{ route('admin.orders', ['mode' => $filter, 'status' => $expired ? 'expired' : null]) }}" @if($mode === $filter) aria-current="page" @endif>
                         {{ match($filter) { 'store' => 'Pesanan toko', 'sandbox' => 'Midtrans Sandbox', default => 'Semua' } }}
                     </a>
                 @endforeach
             </nav>
+            <a class="report-button" href="{{ route('admin.orders', ['mode' => $mode, 'status' => $expired ? null : 'expired']) }}">
+                {{ $expired ? 'Kembali ke daftar pesanan' : 'Arsip kedaluwarsa' }}
+            </a>
         </div>
         @include('components.orders.live', [
             'statusUrl' => route('admin.orders.status'),
@@ -26,6 +29,7 @@
         {{-- START Form cari pesanan admin --}}
         <form class="admin-order-search" action="{{ route('admin.orders') }}" method="get">
             @if($mode) <input type="hidden" name="mode" value="{{ $mode }}"> @endif
+            @if($expired) <input type="hidden" name="status" value="expired"> @endif
             <label for="order-reference">Cari nomor nota atau ID pesanan</label>
             <input id="order-reference" name="reference" value="{{ old('reference', $reference) }}" maxlength="36" spellcheck="false" autocapitalize="none">
             <button class="report-button" type="submit">Cari</button>

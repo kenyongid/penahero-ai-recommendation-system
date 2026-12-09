@@ -56,7 +56,7 @@ class ChatbotController extends Controller
     {
         $request->validate([
             'message' => 'required|string|max:1000',
-            'product_slug' => 'nullable|string',
+            'product_slug' => 'nullable|string|max:150',
         ]);
 
         $originalMessage = $request->input('message');
@@ -121,10 +121,6 @@ class ChatbotController extends Controller
                 });
 
             if ($mentionedProduct) {
-                Log::info('Mentioned Product', [
-                    'message' => $originalMessage,
-                    'product' => $mentionedProduct?->name,
-                ]);
                 session([
                     ConversationService::SESSION_KEY . '.active_product_id'
                     => $mentionedProduct->id
@@ -167,9 +163,9 @@ class ChatbotController extends Controller
             return response()->json($response);
 
         } catch (\Exception $e) {
-            Log::error('Penahero Chatbot Error: ' . $e->getMessage(), [
-                'message' => $originalMessage,
-                'trace' => $e->getTraceAsString(),
+            Log::warning('Permintaan chatbot gagal.', [
+                'exception' => $e::class,
+                'code' => $e->getCode(),
             ]);
 
             if (in_array($e->getCode(), [401, 403], true)) {
@@ -222,8 +218,6 @@ class ChatbotController extends Controller
         $product = Product::where('slug', $slug)->where('status', 'active')->first();
 
         if (!$product) {
-            Log::warning('Product intro: slug tidak ditemukan atau tidak aktif.', ['slug' => $slug]);
-
             return [
                 'message' => 'Aku lihat kamu tertarik dengan salah satu parfum kita! Parfum ini cocok untuk kamu sendiri atau sebagai hadiah?',
                 'recommendations' => [],

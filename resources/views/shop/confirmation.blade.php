@@ -67,6 +67,11 @@
                 @if(session('payment_notice') && !$order->paid_at)
                     <p class="shop-notice receipt-notice" role="status">{{ session('payment_notice') }}</p>
                 @endif
+                @if($order->paymentWindowExpired())
+                    <p class="shop-notice receipt-notice">Batas pembayaran telah berakhir. Jika sudah membayar, periksa status sebelum membuat pesanan baru.</p>
+                @elseif($order->canPayOnline())
+                    <p class="shop-notice receipt-notice">Bayar sebelum {{ $order->created_at->copy()->addMinutes(\App\Models\Order::PAYMENT_WINDOW_MINUTES)->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB.</p>
+                @endif
 
                 @include('components.orders.live', [
                     'statusUrl' => route('orders.status', $order->reference),

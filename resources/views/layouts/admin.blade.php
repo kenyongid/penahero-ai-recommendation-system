@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+    @include('layouts.favicon')
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -27,7 +28,7 @@
                     ['admin.dashboard', 'admin.dashboard', 'Dashboard'],
                     ['admin.products.index', 'admin.products.*', 'Produk'],
                     ['admin.orders', 'admin.orders*', 'Pesanan'],
-                    ['admin.chat-history', 'admin.chat-history', 'Riwayat chat'],
+                    ['admin.chat-history', 'admin.chat-history', 'Chat'],
                 ] as [$route, $pattern, $label])
                     <a href="{{ route($route) }}" @if(request()->routeIs($pattern)) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach

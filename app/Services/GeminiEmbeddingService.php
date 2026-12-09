@@ -10,7 +10,7 @@ class GeminiEmbeddingService
 
     public function __construct()
     {
-        $this->apiKey = env('GEMINI_API_KEY');
+        $this->apiKey = config('services.gemini.api_key');
     }
 
     // START Embedding Gemini
@@ -20,8 +20,9 @@ class GeminiEmbeddingService
             throw new \RuntimeException('GEMINI_API_KEY belum diatur.', 401);
         }
 
-        $response = Http::post(
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key={$this->apiKey}",
+        $response = Http::withHeaders(['x-goog-api-key' => $this->apiKey])
+            ->timeout(10)->connectTimeout(4)->withoutRedirecting()->post(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
             [
                 "content" => [
                     "parts" => [
@@ -34,7 +35,7 @@ class GeminiEmbeddingService
         );
 
         if (!$response->successful()) {
-            throw new \Exception($response->body(), $response->status());
+            throw new \Exception('Permintaan Gemini gagal.', $response->status());
         }
 
         return $response['embedding']['values'];

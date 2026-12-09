@@ -19,7 +19,7 @@ class DashboardController extends Controller
     public function index(Request $request, SalesReport $reports, Midtrans $midtrans)
     {
         $data = $request->validate([
-            'period' => ['nullable', 'in:week,month,year'],
+            'period' => ['nullable', 'in:day,week,month,year'],
             'date' => ['nullable', 'date_format:Y-m-d'],
             'search' => ['nullable', 'string', 'max:100'],
             'mode' => ['nullable', 'in:store,sandbox'],
@@ -36,9 +36,7 @@ class DashboardController extends Controller
             'total_products' => Product::count(),
             'total_categories' => Category::count(),
             'total_chats' => ChatSession::count(),
-            'pending_orders' => Order::forSalesMode($mode)->whereNull('paid_at')
-                ->where(fn ($query) => $query->whereNull('midtrans_status')->orWhereIn('midtrans_status', ['pending', 'authorize', 'challenge']))
-                ->count(),
+            'pending_orders' => Order::forSalesMode($mode)->awaitingPayment()->count(),
         ];
 
         $products = Product::with('category')

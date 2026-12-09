@@ -17,7 +17,7 @@ use RuntimeException;
 class CartController extends Controller
 {
     // START Keranjang pelanggan
-    public function index(Request $request)
+    public function index(Request $request, Midtrans $midtrans)
     {
         $items = $this->items($request);
 
@@ -42,6 +42,7 @@ class CartController extends Controller
             'items' => $items,
             'subtotal' => $items->sum('total'),
             'reference' => $items->isEmpty() ? null : $this->checkoutReference($request),
+            'paymentMode' => $midtrans->configured() ? $midtrans->environment() : null,
             'recommendations' => $recommendations->latest('id')->limit(4)->get(),
         ]);
     }
@@ -104,10 +105,16 @@ class CartController extends Controller
             return to_route('cart')->with('status', 'Pembayaran Midtrans belum tersedia. Isi keranjangmu masih tersimpan.');
         }
 
+        $recipient = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'phone' => ['required', 'string', 'max:24', 'regex:/^\+?[0-9][0-9 ()-]{6,22}[0-9]$/'],
+            'address' => ['required', 'string', 'max:1000'],
+        ], [
+            'phone.regex' => 'Masukkan nomor telepon penerima yang valid.',
+        ], ['name' => 'nama penerima', 'phone' => 'nomor telepon', 'address' => 'alamat pengiriman']);
+
         $order = Order::firstOrCreate(['reference' => $data['reference']], [
-            'name' => '',
-            'phone' => '',
-            'address' => '',
+            ...$recipient,
             'subtotal' => $items->sum('total'),
             'midtrans_environment' => $midtrans->environment(),
             'items' => $items->map(fn (array $item) => [
@@ -240,15 +247,22 @@ class CartController extends Controller
     // START Pengelolaan pesanan admin
     public function orders(Request $request)
     {
-        $data = $request->validate(['reference' => ['nullable', 'uuid'], 'mode' => ['nullable', 'in:store,sandbox']]);
+        $data = $request->validate([
+            'reference' => ['nullable', 'uuid'],
+            'mode' => ['nullable', 'in:store,sandbox'],
+            'status' => ['nullable', 'in:expired'],
+        ]);
         $reference = $data['reference'] ?? null;
         $mode = $data['mode'] ?? null;
+        $expired = ($data['status'] ?? null) === 'expired';
         $paymentRevision = Order::paymentRevision();
         $orders = Order::when($mode, fn ($query) => $query->forSalesMode($mode))
             ->when($reference, fn ($query) => $query->where('reference', strtolower($reference)))
+            ->when($expired, fn ($query) => $query->expiredPayments())
+            ->when(!$expired && !$reference, fn ($query) => $query->whereNot(fn ($query) => $query->expiredPayments()))
             ->latest('id')->paginate(15)->withQueryString();
 
-        return view('admin.orders', compact('orders', 'paymentRevision', 'reference', 'mode'));
+        return view('admin.orders', compact('orders', 'paymentRevision', 'reference', 'mode', 'expired'));
     }
 
     public function updatePayment(Request $request, Order $order)

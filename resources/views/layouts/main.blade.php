@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="id">
 <head>
+    @include('layouts.favicon')
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -11,7 +12,7 @@
     <link rel="stylesheet" href="{{ asset('css/storefront.css') }}">
     @stack('styles')
 </head>
-<body class="storefront">
+<body class="storefront shop-page">
     <a class="skip-link" href="#isi">Lewati ke konten</a>
     <header class="shop-header">
         <div class="shop-shell shop-nav">

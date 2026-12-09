@@ -147,6 +147,10 @@ function chatbot() {
           step: this.step,
           product_slug: this.productSlug,
         });
+        if (response.status === 429) {
+          this.messages.push({ role: 'bot', text: 'Batas konsultasi sementara tercapai. Silakan coba lagi nanti.' });
+          return;
+        }
         const data = await response.json();
         if (!response.ok || typeof data.message !== 'string') throw new Error('Jawaban belum tersedia.');
         this.step = data.next_step ?? this.step;

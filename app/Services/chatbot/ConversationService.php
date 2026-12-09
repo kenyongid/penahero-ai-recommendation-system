@@ -3,6 +3,7 @@
 namespace App\Services\chatbot;
 
 use App\Models\ChatSession;
+use Illuminate\Support\Str;
 
 class ConversationService
 {
@@ -197,8 +198,11 @@ class ConversationService
         array $recommendations
     ): void {
 
+        $conversationId = session(self::SESSION_KEY.'.id') ?? (string) Str::uuid();
+        session([self::SESSION_KEY.'.id' => $conversationId]);
+
         ChatSession::create([
-            'session_id' => session()->getId(),
+            'session_id' => $conversationId,
             'user_query' => $userMsg,
             'system_response' => $botMsg,
             'recommendations' => !empty($recommendations)

@@ -20,8 +20,8 @@ Route::get('/produk/{product:slug}', [ProductController::class, 'show'])->name('
 
 // START Rute chatbot
 Route::get('/chatbot', [ChatbotController::class, 'index'])->name('chatbot');
-Route::post('/chatbot/message', [ChatbotController::class, 'message'])->name('chatbot.message');
-Route::post('/chatbot/clear', [ChatbotController::class, 'clear'])->name('chatbot.clear');
+Route::post('/chatbot/message', [ChatbotController::class, 'message'])->middleware('throttle:chatbot')->name('chatbot.message');
+Route::post('/chatbot/clear', [ChatbotController::class, 'clear'])->middleware('throttle:10,1,chat-clear')->name('chatbot.clear');
 // END Rute chatbot
 
 // START Rute keranjang dan checkout
@@ -49,8 +49,8 @@ Route::post('/pesanan/{reference}/status', [MidtransController::class, 'orderSta
 
 // START Rute admin
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::get('/login', [AuthController::class, 'showLogin'])->name('login')->middleware('guest');
-    Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1,admin-login')->name('login.post');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     Route::middleware(['admin'])->group(function () {

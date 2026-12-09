@@ -80,7 +80,7 @@ class OrderHistoryTest extends TestCase
         $order = $this->order(['midtrans_environment' => 'sandbox']);
         $order->forceFill(['midtrans_redirect_url' => 'https://app.sandbox.midtrans.com/snap/v4/redirection/test'])->save();
         $this->postJson(route('admin.orders.status'))->assertRedirect(route('admin.login'));
-        $this->withSession(['last_order' => $order->reference, 'admin_logged_in' => true]);
+        $this->asAdmin()->withSession(['last_order' => $order->reference]);
         $adminRevision = $this->postJson(route('admin.orders.status'))->assertOk()->json('revision');
         $historyRevision = $this->postJson(route('orders.history-status'))->assertOk()->json('revision');
         $this->get(route('orders.receipt', $order->reference))->assertSee('Menunggu pembayaran')->assertSee('order-live.js');

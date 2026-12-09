@@ -7,7 +7,6 @@ use App\Models\Product;
 use App\Services\ChromaService;
 use App\Services\GeminiChatService;
 use App\Services\GeminiEmbeddingService;
-use Illuminate\Support\Facades\Log;
 
 class RagChatService
 {
@@ -78,11 +77,6 @@ class RagChatService
                     $productContext,
                     $historyText
                 );
-            Log::info('CHATBOT DEBUG', [
-                'original' => $originalMessage,
-                'contextQuery' => $contextQuery,
-                'mentionedProduct' => $mentionedProduct->name,
-            ]);
             $answer = $this->gemini->chat($prompt);
 
             if (
@@ -129,18 +123,10 @@ class RagChatService
 
             return $response;
 
-
-
         }
-        Log::info('Context Query', [
-            'contextQuery' => $contextQuery,
-        ]);
         $queryEmbedding = $this->embedding->embed($contextQuery);
         $collection = $this->chroma->getCollection();
         $preferences = $this->preferenceExtractorService->extract($contextQuery);
-        Log::info('Extracted Preferences', [
-            'preferences' => $preferences,
-        ]);
 
         $where = [];
         if (!empty($preferences['gender'])) {
@@ -156,20 +142,9 @@ class RagChatService
 
         $documents = $result['json']['documents'][0] ?? [];
         $metadatas = $result['json']['metadatas'][0] ?? [];
-        Log::info('Chroma Metadata', [
-            'preferences' => $preferences,
-            'where' => $where,
-            'metadatas' => $metadatas,
-        ]);
         $distances = $result['json']['distances'][0] ?? [];
 
-
-
         if (empty($documents) && !empty($where)) {
-            Log::info('Pencarian dengan filter gender kosong, mencoba ulang tanpa filter.', [
-                'query' => $contextQuery,
-                'where' => $where,
-            ]);
 
             $result = $this->chroma->search(
                 $collection['id'],
@@ -182,13 +157,6 @@ class RagChatService
             $distances = $result['json']['distances'][0] ?? [];
         }
 
-        Log::info('Chroma Result', [
-            'query' => $originalMessage,
-            'documents' => $documents,
-            'distances' => $distances,
-            'where' => $where,
-        ]);
-
         if (empty($documents)) {
             return [
                 'message' => "Hmm, saya belum menemukan parfum yang cocok dengan deskripsimu. 🤔\n\nBoleh ceritakan lebih detail? Misalnya aroma favorit, atau momen kapan akan digunakan?",
@@ -199,12 +167,6 @@ class RagChatService
 
         $candidateIds = collect($metadatas)->pluck('product_id')->all();
 
-        if (empty(array_filter($candidateIds))) {
-            Log::warning('Metadata Chroma tidak mengandung product_id yang valid — cek script embedding.', [
-                'metadatas' => $metadatas,
-            ]);
-        }
-
         $validCandidateIds = array_values(array_unique(array_filter($candidateIds)));
 
         if ($pinnedProductId && !in_array($pinnedProductId, $validCandidateIds)) {
@@ -214,9 +176,6 @@ class RagChatService
         $products = $this->fetchFilteredProducts($validCandidateIds, $preferences, $pinnedProductId);
 
         if ($products->isEmpty()) {
-            Log::info('Filter family membuat hasil kosong, mencoba ulang tanpa filter family.', [
-                'preferences' => $preferences,
-            ]);
 
             $products = Product::with('category')
                 ->whereIn('id', $validCandidateIds)
@@ -256,15 +215,6 @@ class RagChatService
 
         $prompt = $this->penaPromptService->buildProfessionalPrompt($contextQuery, $productListForPrompt, $historyText);
 
-        Log::info('Candidate IDs', $candidateIds);
-
-        Log::info('Valid Candidate IDs', $validCandidateIds);
-
-        Log::info('Final Product IDs', $productIds);
-
-        Log::info('Product List For Prompt', [
-            'productList' => $productListForPrompt
-        ]);
         $answer = $this->gemini->chat($prompt);
         if (str_contains(strtolower($answer), 'belum menemukan produk tersebut')) {
 
@@ -282,13 +232,6 @@ class RagChatService
                     $products,
                     $distances
                 );
-        Log::info('=== RAG DEBUG ===', [
-            'question' => $contextQuery,
-            'evaluationMode' => $evaluationMode,
-            'documents_count' => count($documents),
-            'documents' => $documents,
-            'product_ids' => $productIds,
-        ]);
         $response = [
             'message' => $answer,
             'recommendations' => $recommendations,
@@ -360,7 +303,6 @@ class RagChatService
                 $productContext,
                 $historyText
             );
-
 
         $answer = $this->gemini->chat($prompt);
         if (

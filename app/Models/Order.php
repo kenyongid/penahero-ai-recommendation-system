@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class Order extends Model
 {
+    public const PAYMENT_WINDOW_MINUTES = 60;
+
     protected $fillable = ['reference', 'name', 'phone', 'address', 'items', 'subtotal', 'midtrans_environment'];
 
     protected $hidden = ['midtrans_redirect_url'];
@@ -33,7 +35,37 @@ class Order extends Model
     public function canPayOnline(): bool
     {
         return $this->midtrans_environment !== null && !$this->paid_at
+            && !$this->paymentWindowExpired()
             && in_array($this->midtrans_status, [null, 'pending'], true);
+    }
+
+    public function scopeExpiredPayments(Builder $query): Builder
+    {
+        return $query->whereNull('paid_at')->where(function (Builder $query) {
+            $query->where(fn (Builder $query) => $query->whereNotNull('midtrans_status')->where('midtrans_status', 'expire'))
+                ->orWhere(function (Builder $query) {
+                $query->where(fn (Builder $query) => $query->whereNull('midtrans_status')->orWhere('midtrans_status', 'pending'))
+                    ->whereNotNull('created_at')
+                    ->where('created_at', '<=', now('UTC')->subMinutes(self::PAYMENT_WINDOW_MINUTES));
+            });
+        });
+    }
+
+    public function scopeAwaitingPayment(Builder $query): Builder
+    {
+        return $query->whereNull('paid_at')
+            ->where(fn (Builder $query) => $query->whereNull('midtrans_status')->orWhereIn('midtrans_status', ['pending', 'authorize', 'challenge']))
+            ->whereNot(fn (Builder $query) => $query->expiredPayments());
+    }
+
+    public function paymentWindowExpired(): bool
+    {
+        return !$this->paid_at && (
+            $this->midtrans_status === 'expire'
+            || (in_array($this->midtrans_status, [null, 'pending'], true)
+                && $this->created_at !== null
+                && $this->created_at->lte(now('UTC')->subMinutes(self::PAYMENT_WINDOW_MINUTES)))
+        );
     }
 
     public function paymentPending(): bool
@@ -45,6 +77,7 @@ class Order extends Model
     {
         return hash('sha256', serialize([
             $this->reference, $this->midtrans_status, $this->paid_at?->timestamp,
+            $this->paymentWindowExpired(),
             $this->name, $this->phone, $this->address,
         ]));
     }
@@ -55,7 +88,7 @@ class Order extends Model
             ->groupBy('midtrans_environment', 'midtrans_status')->orderBy('midtrans_environment')->orderBy('midtrans_status')
             ->toBase()->get();
 
-        return hash('sha256', $summary->toJson());
+        return hash('sha256', $summary->toJson().'|'.self::expiredPayments()->count());
     }
 
     public function hasRecipient(): bool
@@ -74,6 +107,10 @@ class Order extends Model
 
     public function paymentStatusLabel(): string
     {
+        if ($this->paymentWindowExpired()) {
+            return 'Pembayaran kedaluwarsa';
+        }
+
         return match ($this->midtrans_status) {
             'challenge', 'authorize' => 'Sedang diverifikasi',
             'deny', 'failure' => 'Pembayaran gagal',

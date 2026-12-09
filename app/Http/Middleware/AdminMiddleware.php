@@ -11,11 +11,18 @@ class AdminMiddleware
     // START Akses panel admin
     public function handle(Request $request, Closure $next): Response
     {
-        if (!session('admin_logged_in')) {
+        $user = $request->user();
+        if (!$user?->is_admin || !hash_equals(
+            hash('sha256', $user->getAuthPassword()),
+            (string) $request->session()->get('admin_password_fingerprint'),
+        )) {
             return redirect()->route('admin.login');
         }
 
-        return $next($request);
+        $response = $next($request);
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
     }
     // END Akses panel admin
 }

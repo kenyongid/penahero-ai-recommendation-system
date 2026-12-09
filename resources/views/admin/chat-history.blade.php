@@ -12,24 +12,29 @@
 
 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
   <div class="overflow-x-auto">
-    <table class="w-full">
-      <thead><tr class="bg-gray-50 text-left">
+    <table class="w-full admin-record-table" role="table" aria-label="Riwayat konsultasi">
+      <thead role="rowgroup"><tr class="bg-gray-50 text-left" role="row">
         <th class="px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-400">Session</th>
         <th class="px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-400">Pertanyaan User</th>
         <th class="px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-400">Respons AI</th>
         <th class="px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-400">Tanggal</th>
       </tr></thead>
-      <tbody class="divide-y divide-gray-50">
+      <tbody class="divide-y divide-gray-50" role="rowgroup">
         @forelse($chats as $chat)
-        <tr class="hover:bg-gray-50/50 transition-colors">
-          <td class="px-6 py-4">
+        <tr class="hover:bg-gray-50/50 transition-colors admin-record" role="row">
+          <td class="px-6 py-4" role="cell">
+            <span class="admin-record-label" aria-hidden="true">Sesi</span>
             <span class="font-mono text-[10px] bg-emerald-50 text-[#0F766E] px-2 py-1 rounded-full">{{ substr($chat->session_id, 0, 8) }}...</span>
           </td>
-          <td class="px-6 py-4 text-sm text-gray-700 max-w-[220px]">
-            <p class="line-clamp-2">{{ $chat->user_query }}</p>
+          <td class="px-6 py-4 text-sm text-gray-700 max-w-[220px] admin-record-full" role="cell">
+            <span class="admin-record-label" aria-hidden="true">Pertanyaan</span>
+            <p class="admin-chat-text">{{ $chat->user_query }}</p>
           </td>
-          <td class="px-6 py-4 text-sm text-gray-500 max-w-[260px]">
-            <p class="line-clamp-2">{{ $chat->system_response }}</p>
+          <td class="px-6 py-4 text-sm text-gray-500 max-w-[260px] admin-record-full" role="cell">
+            <details class="admin-chat-response">
+              <summary>Baca respons</summary>
+              <p class="admin-chat-text">{{ $chat->system_response }}</p>
+            </details>
             @if($chat->recommendations)
             <div class="flex flex-wrap gap-1 mt-1.5">
               @foreach($chat->recommendations as $rec)
@@ -38,7 +43,8 @@
             </div>
             @endif
           </td>
-          <td class="px-6 py-4 text-xs text-gray-400 whitespace-nowrap">
+          <td class="px-6 py-4 text-xs text-gray-600" role="cell">
+            <span class="admin-record-label" aria-hidden="true">Tanggal</span>
             {{ $chat->created_at->format('d M Y, H:i') }}
           </td>
         </tr>
@@ -53,14 +59,14 @@
   </div>
 
   @if($chats->hasPages())
-  <div class="border-t border-gray-100 px-6 py-4 flex justify-between items-center">
+  <div class="admin-list-heading">
     <span class="text-xs text-gray-400">{{ $chats->firstItem() }}–{{ $chats->lastItem() }} dari {{ $chats->total() }}</span>
     <div class="flex gap-2">
       @if(!$chats->onFirstPage())
-        <a href="{{ $chats->previousPageUrl() }}" class="px-4 py-1.5 rounded-full border border-gray-200 text-sm text-gray-500 hover:border-[#0F766E] transition-colors">← Prev</a>
+        <a href="{{ $chats->previousPageUrl() }}" class="report-button">Sebelumnya</a>
       @endif
       @if($chats->hasMorePages())
-        <a href="{{ $chats->nextPageUrl() }}" class="px-4 py-1.5 rounded-full border border-gray-200 text-sm text-gray-500 hover:border-[#0F766E] transition-colors">Next →</a>
+        <a href="{{ $chats->nextPageUrl() }}" class="report-button">Berikutnya</a>
       @endif
     </div>
   </div>

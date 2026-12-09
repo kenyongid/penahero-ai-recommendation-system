@@ -11,7 +11,7 @@
                 <h1 lang="en">is not a parfume,<br><em>is you</em></h1>
                 <p>Temukan aroma yang menemani ritme harimu, dari hening menjelang Subuh hingga pertemuan selepas senja.</p>
                 <div class="button-row">
-                    <a class="shop-button light" href="{{ route('catalog') }}">Jelajahi koleksi</a>
+                    @include('shop.collection-link', ['collectionLabel' => 'Jelajahi koleksi'])
                     <a class="shop-button ghost" href="{{ route('chatbot') }}">Konsultasi dengan Pena</a>
                 </div>
             </div>
@@ -41,7 +41,7 @@
             <div class="shop-shell">
                 <header class="section-title">
                     <h2 id="bestsellers-title" lang="en">Best Sellers</h2>
-                    <a class="text-link" href="{{ route('catalog') }}">Lihat semua parfum <span aria-hidden="true">↗</span></a>
+                    @include('shop.collection-link', ['collectionLabel' => 'Lihat semua parfum'])
                 </header>
                 <div class="scent-grid home-bestseller-grid">
                     @foreach($bestSellers as $product)
@@ -72,7 +72,10 @@
             <section class="shop-shell collection-section">
                 <div class="section-title">
                     <h2>{{ $name }}</h2>
-                    <a class="text-link" href="{{ route('catalog', ['category' => $products->first()->category_id]) }}">Lihat koleksi <span aria-hidden="true">↗</span></a>
+                    @include('shop.collection-link', [
+                        'collectionLabel' => 'Lihat koleksi',
+                        'collectionUrl' => route('catalog', ['category' => $products->first()->category_id]),
+                    ])
                 </div>
                 <div class="scent-grid">
                     @foreach($products as $product)

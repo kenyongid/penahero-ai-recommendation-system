@@ -42,7 +42,7 @@ Gunakan PHP 8.4.1 atau lebih baru, Composer 2, Node.js 22.12 atau lebih baru, da
 
    Jalankan `php artisan db:seed` sekali jika ingin mengisi database kosong dengan contoh katalog. Jika memakai database yang sudah diimpor, cek migrasi dengan `php artisan migrate:status`. Foto unggahan berasal dari `storage/app/public` dan ditampilkan lewat `public/storage`. Katalog juga memakai gambar bawaan `public/images/{slug}.png` jika tersedia. Salin folder foto unggahan saat memindahkan database.
 
-4. Buka [beranda](http://127.0.0.1:8000/), [katalog](http://127.0.0.1:8000/katalog), [Kata pelanggan](http://127.0.0.1:8000/ulasan), [pesanan](http://127.0.0.1:8000/pesanan), atau [login admin](http://127.0.0.1:8000/admin/login). Akun demo lokal ditampilkan pada halaman login admin.
+4. Buat akun individual dengan `php artisan admin:credentials email-admin@domain-anda`. Terminal meminta kata sandi secara tersembunyi. Gunakan perintah yang sama untuk mengganti kata sandi dan membatalkan akses sesi lama. Buka [login admin](http://127.0.0.1:8000/admin/login) atau [beranda](http://127.0.0.1:8000/).
 
 Untuk perubahan di `resources/js` atau `resources/css`, jalankan `npm run dev` di terminal lain atau bangun ulang aset dengan `npm run build`. CSS dan skrip yang dimuat langsung dari `public` bisa diperiksa dengan memuat ulang halaman.
 
@@ -52,13 +52,15 @@ Saat mengganti versi PHP di Laragon, periksa lokasi `php.ini` dengan `php --ini`
 
 Atur `MIDTRANS_SERVER_KEY`, `MIDTRANS_SIGNATURE_SECRET_KEY`, dan `MIDTRANS_IS_PRODUCTION=false` di `.env` untuk simulasi. Gunakan kunci dari lingkungan yang sama dengan izin **Snap Checkout · Write** dan **Core API · Read**. Jalankan `php artisan config:clear` setelah mengubah konfigurasi. [Panduan akses Midtrans](https://docs.midtrans.com/docs/access-keys)
 
-Checkout membuka form penerima dan pembayaran di Snap. Midtrans menagih subtotal produk dan toko mengonfirmasi ongkir secara terpisah. Di dashboard Midtrans, atur Payment Notification URL ke `https://domain-toko/payments/midtrans/notification` pada server yang dapat dijangkau Midtrans. Di localhost, nota dan daftar pesanan admin yang terbuka bisa memeriksa status lewat API. Jika data penerima belum masuk lewat webhook, admin dapat mengisi bagian yang kosong di detail pesanan lunas.
+Pembeli mengisi nama, nomor telepon, dan alamat pengiriman di keranjang Penahero. Data penerima tersimpan pada pesanan sebelum pembeli dialihkan ke Snap untuk membayar. Midtrans menagih subtotal produk dan toko mengonfirmasi ongkir secara terpisah. Atur Payment Notification URL ke `https://domain-toko/payments/midtrans/notification`. Untuk pesanan lama yang masih kosong, aplikasi dapat melengkapi data dari respons Get Status yang terverifikasi atau dari data yang sudah dikonfirmasi oleh admin.
 
 Dashboard membuka tab **Midtrans Sandbox** saat koneksi uji aktif. Tab **Penjualan toko** memakai pesanan Production dan manual. Rekap per parfum memakai harga yang tercatat pada saat pembelian. Klik **Cetak PDF** dan pilih **Simpan sebagai PDF** di dialog browser.
 
 ## Chatbot Pena dan Chroma
 
 Isi `GEMINI_API_KEY` di `.env`. Jalankan Chroma di terminal terpisah dari folder proyek. Laravel mengakses API v2 pada port 8001 dengan koleksi `penahero` di tenant dan database bawaan.
+
+Chatbot menggunakan batas 6 pesan per menit per sesi, 12 per menit dan 100 per hari per IP, serta kuota aplikasi 300 permintaan per hari. Sesuaikan `GEMINI_DAILY_CHAT_LIMIT` dengan kuota akun. Jalankan scheduler untuk menghapus salinan percakapan di server setelah 30 hari. Fitur **Obrolan baru** mengosongkan tampilan dan konteks percakapan saat ini.
 
 ```powershell
 chroma run --path ./chroma --host localhost --port 8001
@@ -80,6 +82,13 @@ php artisan knowledge:embedding
 ```
 
 Evaluasi RAGAS bersifat opsional. `php artisan ragas:evaluate` membaca `storage/app/ragas/dataset.json` dan menulis `ragas_dataset.json` pada folder yang sama. `run_ragas.py` membaca hasil tersebut dengan dependensi Python evaluasi di `freeze.txt` dan `GOOGLE_API_KEY`.
+
+## Staging dan produksi
+
+1. Arahkan document root ke `public/`, gunakan HTTPS, dan alihkan HTTP ke HTTPS di server web. Isi `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://domain-yang-digunakan`, dan `SESSION_SECURE_COOKIE=true`. Simpan kunci dan kata sandi di konfigurasi lingkungan. Jalankan build aset, migrasi, lalu `php artisan optimize`.
+2. Gunakan penyimpanan sesi dan cache bersama jika menjalankan beberapa instance. Jalankan `php artisan schedule:run` setiap menit dan tempatkan Chroma di jaringan privat.
+3. Unggah dari revisi yang sudah mengeluarkan dump dan log dari Git. Simpan cadangan secara privat dengan akses terbatas. Inventarisasi pihak yang bisa mengakses dump lama dan rotasi kredensial yang pernah terpapar. Penghapusan dari revisi terbaru tidak menghapus salinan atau riwayat Git. Pakai data sintetis di staging.
+4. Pastikan HTTPS aktif, cookie sesi berjalan, debug dimatikan, dan konfigurasi, dump, serta log tidak dilayani lewat web. Uji login, akses nota, transaksi lunas, webhook duplikat, refund, dan rekonsiliasi di staging Sandbox sebelum mengganti kunci dan mode ke Production.
 
 ## Panduan mengubah kode
 

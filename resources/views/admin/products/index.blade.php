@@ -4,21 +4,20 @@
 @section('content')
 
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <div class="admin-list-heading">
             <div>
                 <h1 class="font-serif text-2xl font-semibold text-[#064E3B]">Manajemen Produk</h1>
                 <p class="text-sm text-gray-400 mt-1">{{ $products->total() }} produk terdaftar</p>
             </div>
-            <a href="{{ route('admin.products.create') }}"
-                class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0F766E] text-white rounded-full text-sm font-medium hover:bg-[#064E3B] transition-colors shadow-sm">
+            <a href="{{ route('admin.products.create') }}" class="report-button">
                 + Tambah Produk
             </a>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full">
-                <thead>
-                    <tr class="bg-gray-50 text-left">
+            <table class="w-full admin-record-table" role="table" aria-label="Daftar produk">
+                <thead role="rowgroup">
+                    <tr class="bg-gray-50 text-left" role="row">
                         <th class="px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-400">Produk</th>
                         <th class="px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-400">Koleksi</th>
                         <th class="px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-400">Fragrance Family
@@ -28,10 +27,10 @@
                         <th class="px-6 py-3.5 text-xs font-medium uppercase tracking-wider text-gray-400">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-gray-50">
+                <tbody class="divide-y divide-gray-50" role="rowgroup">
                     @forelse($products as $product)
-                        <tr class="hover:bg-gray-50/50 transition-colors">
-                            <td class="px-6 py-4">
+                        <tr class="hover:bg-gray-50/50 transition-colors admin-record" role="row">
+                            <td class="px-6 py-4 admin-record-full" role="cell">
                                 <div class="flex items-center gap-3">
                                     <div
                                         class="w-14 h-16 rounded-xl overflow-hidden bg-gray-100 border border-gray-100 flex-shrink-0">
@@ -60,21 +59,25 @@
 
                             </td>
 
-                            <td class="px-6 py-4 text-sm text-gray-600">
+                            <td class="px-6 py-4 text-sm text-gray-600" role="cell">
+                                <span class="admin-record-label" aria-hidden="true">Koleksi</span>
                                 {{ $product->category->name }}
                             </td>
 
-                            <td class="px-6 py-4">
+                            <td class="px-6 py-4" role="cell">
+                                <span class="admin-record-label" aria-hidden="true">Karakter aroma</span>
                                 <span class="px-3 py-1 rounded-full text-xs bg-emerald-50 text-[#0F766E]">
                                     {{ $product->fragrance_family }}
                                 </span>
                             </td>
 
-                            <td class="px-6 py-4 font-medium text-gray-700">
+                            <td class="px-6 py-4 font-medium text-gray-700" role="cell">
+                                <span class="admin-record-label" aria-hidden="true">Harga</span>
                                 {{ $product->formattedPrice() }}
                             </td>
 
-                            <td class="px-6 py-4">
+                            <td class="px-6 py-4" role="cell">
+                                <span class="admin-record-label" aria-hidden="true">Status</span>
 
                                 @if($product->status == 'active')
                                     <span class="px-3 py-1 rounded-full text-xs bg-green-100 text-green-700">
@@ -88,7 +91,7 @@
 
                             </td>
 
-                            <td class="px-6 py-4">
+                            <td class="px-6 py-4 admin-record-full admin-record-actions" role="cell">
 
                                 <div class="flex justify-end gap-2">
 
@@ -156,9 +159,6 @@
         <div class="px-6 py-4 border-t border-gray-100">
             {{ $products->links() }}
         </div>
-
-    </div>
-
 
     </div>
 

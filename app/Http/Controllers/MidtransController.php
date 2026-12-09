@@ -87,7 +87,6 @@ class MidtransController extends Controller
             'gross_amount' => ['required', 'regex:/^\d+(?:\.\d{1,2})?$/D'],
             'signature_key' => ['required', 'string', 'size:128'],
             'transaction_id' => ['nullable', 'regex:/^[A-Za-z0-9_-]{1,64}$/D'],
-            'customer_details' => ['sometimes', 'array'],
         ]);
         abort_if($validator->fails(), 422);
         $payload = $validator->validated();
@@ -98,7 +97,7 @@ class MidtransController extends Controller
         abort_unless($midtrans->matchesAmount($order, $payload['gross_amount']), 422);
 
         try {
-            $verified = $midtrans->sync($order, $payload['transaction_id'] ?? null, $payload['customer_details'] ?? []);
+            $verified = $midtrans->sync($order, $payload['transaction_id'] ?? null);
         } catch (ConnectionException|RuntimeException $error) {
             Log::warning('Notifikasi Midtrans belum terverifikasi.', ['order' => $order->reference, 'error' => $error->getMessage()]);
 

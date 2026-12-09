@@ -43,7 +43,11 @@ class MidtransCheckoutTest extends TestCase
         $reference = $this->get(route('cart'))->assertOk()->viewData('reference');
         $checkout = [
             'reference' => $reference, 'subtotal' => 1,
+            'name' => 'Pelanggan Uji', 'phone' => '081234567890', 'address' => 'Jalan Contoh 12',
         ];
+        $this->post(route('checkout.place'), ['reference' => $reference])
+            ->assertSessionHasErrors(['name', 'phone', 'address']);
+        $this->assertDatabaseCount('orders', 0);
         $this->post(route('checkout.place'), $checkout)->assertRedirect($redirect);
         $this->post(route('checkout.place'), $checkout)->assertRedirect($redirect);
         $this->post(route('checkout.pay'))->assertRedirect($redirect);
@@ -52,13 +56,18 @@ class MidtransCheckoutTest extends TestCase
             && $request->hasHeader('Authorization', 'Basic '.base64_encode('server-key-fixture:'))
             && $request['transaction_details'] === ['order_id' => $reference, 'gross_amount' => 458000]
             && $request['item_details'][0]['quantity'] === 2
-            && $request['customer_details'] === [
-                'collect_name' => 'required', 'collect_phone' => 'required', 'collect_address' => 'required',
-            ]);
+            && $request['expiry']['duration'] === 60
+            && $request['page_expiry']['duration'] === 60
+            && !isset($request['customer_details']));
         $this->assertDatabaseCount('orders', 1);
         $order = Order::firstOrFail();
+        $this->assertSame('Pelanggan Uji', $order->name);
+        $this->assertSame('081234567890', $order->phone);
+        $this->assertSame('Jalan Contoh 12', $order->address);
+        $this->asAdmin()->get(route('admin.orders', ['mode' => 'sandbox']))
+            ->assertOk()->assertSee('Pelanggan Uji')->assertSee('081234567890')->assertSee('Jalan Contoh 12');
         $this->assertNull($order->paid_at);
-        $this->assertFalse($order->hasRecipient());
+        $this->assertTrue($order->hasRecipient());
         $this->get(route('checkout.confirmation'))->assertOk()->assertSee('Ringkasan pesanan')->assertSee('458.000');
     }
 
@@ -66,14 +75,7 @@ class MidtransCheckoutTest extends TestCase
     {
         $order = $this->order();
         $statusUrl = "https://api.sandbox.midtrans.com/v2/{$order->reference}/status";
-        Http::fake([$statusUrl => Http::sequence()
-            ->push($this->gatewayStatus($order, 'pending'))
-            ->push($this->gatewayStatus($order, 'settlement'))
-            ->push($this->gatewayStatus($order, 'settlement'))
-            ->push($this->gatewayStatus($order, 'pending'))]);
-
-        $payload = [
-            ...$this->notification($order),
+        $verifiedRecipient = [
             'customer_details' => [
                 'first_name' => 'Penerima',
                 'last_name' => 'Uji',
@@ -81,12 +83,24 @@ class MidtransCheckoutTest extends TestCase
                 'shipping_address' => ['address' => 'Jalan Uji No. 12', 'city' => 'Jakarta', 'postal_code' => '12190'],
             ],
         ];
+        Http::fake([$statusUrl => Http::sequence()
+            ->push($this->gatewayStatus($order, 'pending'))
+            ->push($this->gatewayStatus($order, 'settlement') + $verifiedRecipient)
+            ->push($this->gatewayStatus($order, 'settlement'))
+            ->push($this->gatewayStatus($order, 'pending'))
+            ->push($this->gatewayStatus($order, 'refund'))]);
+
+        $payload = [
+            ...$this->notification($order),
+            'customer_details' => ['first_name' => 'Abaikan', 'address' => 'Alamat tidak terverifikasi'],
+        ];
         $this->postJson(route('midtrans.notify'), [...$payload, 'signature_key' => str_repeat('0', 128)])->assertForbidden();
         $this->postJson(route('midtrans.notify'), $this->notification($order, '1.00'))->assertUnprocessable();
         Http::assertNothingSent();
 
         $this->postJson(route('midtrans.notify'), $payload)->assertOk();
         $this->assertNull($order->fresh()->paid_at);
+        $this->assertSame('', $order->fresh()->address);
         $this->postJson(route('midtrans.notify'), $payload)->assertOk();
         $paidAt = $order->fresh()->paid_at;
         $this->assertNotNull($paidAt);
@@ -99,6 +113,10 @@ class MidtransCheckoutTest extends TestCase
         $this->assertSame(0, Order::recordedOrders()->count());
         $this->withSession(['last_order' => $order->reference])->get(route('checkout.confirmation'))
             ->assertOk()->assertSee('Nota pembelian')->assertSee('Penerima Uji')->assertSee('Cetak nota');
+
+        $this->postJson(route('midtrans.notify'), $payload)->assertOk();
+        $this->assertSame('refund', $order->fresh()->midtrans_status);
+        $this->assertNull($order->fresh()->paid_at);
     }
 
     public function test_return_does_not_trust_client_status_or_mismatched_gateway_totals(): void
@@ -111,7 +129,7 @@ class MidtransCheckoutTest extends TestCase
             ->get(route('checkout.payment-return', ['ref' => $order->reference, 'transaction_status' => 'settlement']))
             ->assertRedirect(route('checkout.confirmation'));
         $this->assertNull($order->fresh()->paid_at);
-        $this->withSession(['admin_logged_in' => true])
+        $this->asAdmin()
             ->patch(route('admin.orders.payment', $order), ['payment' => 'paid'])->assertForbidden();
     }
 
@@ -121,7 +139,7 @@ class MidtransCheckoutTest extends TestCase
         $data = ['name' => 'Nama lain', 'phone' => '08000000000', 'address' => 'Jalan Uji Baru'];
         $this->withSession(['last_order' => $order->reference])
             ->patch(route('admin.orders.recipient', $order), $data)->assertRedirect(route('admin.login'));
-        $this->withSession(['admin_logged_in' => true])
+        $this->asAdmin()
             ->patch(route('admin.orders.recipient', $order), $data)->assertForbidden();
         $order->forceFill(['name' => 'Dari Midtrans', 'paid_at' => now()])->save();
 
@@ -133,6 +151,27 @@ class MidtransCheckoutTest extends TestCase
         $this->assertSame('Dari Midtrans', $order->fresh()->name);
         $this->assertSame('Jalan Uji Baru', $order->fresh()->address);
         $this->get(route('checkout.confirmation'))->assertSee('Jalan Uji Baru')->assertDontSee('Lengkapi pengiriman');
+    }
+
+    public function test_expired_unpaid_order_leaves_active_list_but_can_still_reconcile(): void
+    {
+        $this->freezeTime();
+        $expired = $this->order();
+        $this->travel(60)->minutes();
+        $pending = $this->order();
+        Http::fake(["https://api.sandbox.midtrans.com/v2/{$expired->reference}/status" =>
+            Http::response($this->gatewayStatus($expired, 'settlement'))]);
+
+        $this->asAdmin()->withSession(['last_order' => $expired->reference]);
+        $this->get(route('admin.orders'))->assertSee($pending->reference)->assertDontSee($expired->reference);
+        $this->get(route('admin.orders', ['status' => 'expired']))->assertSee($expired->reference)->assertDontSee($pending->reference);
+        $this->get(route('checkout.confirmation'))->assertSee('Pembayaran kedaluwarsa')->assertDontSee('Lanjutkan pembayaran');
+        $this->post(route('checkout.pay'))->assertRedirect(route('checkout.confirmation'));
+        Http::assertNothingSent();
+
+        $this->postJson(route('midtrans.notify'), $this->notification($expired))->assertOk();
+        $this->assertNotNull($expired->fresh()->paid_at);
+        $this->get(route('admin.orders'))->assertSee($expired->reference);
     }
 
     private function order(): Order

@@ -8,34 +8,71 @@
 .admin-logout { justify-self:end }
 .admin-logout button { color:var(--plum); border:1px solid var(--line) }
 .admin-header :focus-visible,.report-button:focus-visible,.sales-panel a:focus-visible { outline:2px solid var(--brass); outline-offset:3px }
+.admin-list-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:clamp(12px,2vw,24px); border-block-end:1px solid var(--line) }
+.admin-list-heading h1 { font:400 clamp(1.9rem,4vw,2.7rem)/1.1 var(--display); color:var(--plum) }
+.admin-record-label { display:none }
+.admin-chat-response summary { cursor:pointer; width:fit-content; color:var(--plum); font-weight:700 }
+.admin-chat-text { white-space:pre-wrap; overflow-wrap:anywhere }
+.admin-chat-response p { margin-block:8px }
+.admin-product-form { padding:clamp(14px,4vw,32px) }
+.admin-product-form input,.admin-product-form select,.admin-product-form textarea { min-width:0; max-width:100% }
+.admin-record-actions a,.admin-record-actions button { display:inline-flex; align-items:center; min-height:44px }
+@media (max-width:760px) {
+    .admin-record-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+    .admin-record-table,.admin-record-table tbody { display:block }
+    .admin-record-table .admin-record { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 12px; padding:13px; border-bottom:1px solid var(--line) }
+    .admin-record-table .admin-record:last-child { border-bottom:0 }
+    .admin-record-table .admin-record > td { min-width:0; max-width:none; padding:0; overflow-wrap:anywhere }
+    .admin-record-full { grid-column:1/-1 }
+    .admin-record-label { display:block; color:var(--muted); font-size:.75rem; font-weight:700; margin-bottom:3px }
+    .admin-record-actions { padding-top:8px!important; border-top:1px solid var(--line) }
+}
 .report-heading,.sales-panel-head { display:flex; align-items:center; justify-content:space-between; gap:13px; flex-wrap:wrap }
 .report-heading { margin-bottom:17px }
 .report-heading h1,.sales-panel h2 { font:400 clamp(2.65rem,5vw,4.45rem)/1 var(--display) }
 .report-button { padding:8px 12px; border:1px solid #c9b6bf; color:var(--plum); border-radius:5px; font-weight:700; font-size:.85rem }
-.report-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px }
-.report-stat { padding:14px; border:1px solid var(--line); background:#fffbf5; min-width:0 }
+.report-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+.report-stat { padding:14px; border:1px solid var(--line); border-radius:12px; background:#fffbf5; min-width:0 }
+.report-stat:nth-child(-n+3) { background:#f0e4e9; border-color:#d8c2ce }
 .report-stat h2 { font-size:.8rem; font-weight:700 }
 .report-stat strong { font:400 clamp(1.5rem,2.9vw,2.65rem)/1.05 var(--display); display:block; margin-block:7px; overflow-wrap:anywhere }
 .report-stat p,.sales-panel-head p { color:var(--muted); font-size:.79rem }
 .sales-panel { margin-block:20px 27px; border:1px solid var(--line); background:#fffbf5; padding:clamp(14px,3vw,27px) }
 .sales-panel h2 { font-size:clamp(2.2rem,4vw,3.4rem); margin-bottom:4px }
 .sales-panel-controls { display:flex; align-items:center; gap:9px; flex-wrap:wrap }
+.report-date { display:flex; align-items:center; flex-wrap:wrap; gap:7px; font-size:.82rem }
+.report-date input { min-height:42px; padding:6px 8px }
+.report-date .report-button:hover { background:#efe3ea }
 .report-print-button { min-height:42px; cursor:pointer }
 .report-print-button:hover { background:#efe3ea }
 .report-print-brand,.report-print-totals { display:none }
 .report-tabs { display:flex; flex-wrap:wrap; gap:4px; background:#f0e7e8; padding:4px; border-radius:6px }
 .report-tabs a { font-size:.82rem; font-weight:700; color:var(--plum); padding:7px 9px; border-radius:4px }
 .report-tabs a[aria-current] { color:white; background:var(--plum) }
-.sales-legend { display:flex; align-items:center; gap:7px; margin-top:19px; color:var(--muted); font-size:.82rem }
-.sales-legend span { width:9px; height:9px; background:#73527c; border-radius:2px }
 .sales-empty { margin:7px 0 0; font-size:.8rem; color:var(--muted) }
-.sales-chart { margin-block:14px; display:grid; gap:9px }
-.sales-chart li { display:grid; grid-template-columns:84px minmax(20px,1fr) minmax(78px,auto) 75px; align-items:center; gap:10px; font-size:.78rem }
-.sales-chart li strong,.sales-order-count { text-align:right; overflow-wrap:anywhere }
-.sales-order-count { color:var(--muted) }
-.sales-track { background:#eee3e7; height:11px; border-radius:8px; overflow:hidden }
-.sales-track > span { width:var(--sales-width); max-width:100%; height:100%; display:block; background:#73527c; border-radius:8px }
+.sales-trend { margin:22px 0 0; padding:clamp(12px,2vw,20px); background:#f4eaf0; border-radius:12px }
+.sales-trend figcaption { font-weight:700; color:var(--plum) }
+.sales-line { display:block; width:100%; height:38px; color:#734a7c; overflow:visible }
+.sales-trend > .sales-line { height:clamp(95px,16vw,165px); margin:12px 0 }
+.sales-line :is(path,polyline) { fill:none; stroke:currentColor; stroke-width:2; vector-effect:non-scaling-stroke }
+.sales-line .sales-line-grid { opacity:.22; stroke-width:1 }
+.sales-line .sales-line-dot { stroke-width:5; stroke-linecap:round }
+.sales-trend-values { display:grid; grid-template-columns:repeat(auto-fit,minmax(95px,1fr)); gap:8px 12px; font-size:.76rem }
+.sales-trend-values :is(strong,small) { display:block }
+.sales-trend-values small,.sales-ranking-note,.sales-products th small { color:var(--muted) }
 .sales-products { margin-block:24px 16px }
+.sales-insights { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:10px; margin:10px 0 }
+.sales-insights div { background:#f0e4e9; border-radius:8px; padding:10px 12px }
+.sales-insights dt,.sales-ranking-note { font-size:.82rem }
+.sales-insights dd { font-weight:700; color:var(--plum) }
+.sales-ranking-scroll { overflow-x:auto }
+.sales-ranking-scroll table { min-width:465px }
+.sales-ranking-scroll:focus-visible { outline:2px solid var(--brass); outline-offset:2px }
+.sales-products th small { display:block; font-weight:400 }
+.sales-unit-share { display:block; color:var(--muted); font-size:.72rem }
+.sales-spark { width:23%; min-width:100px }
+.sales-spark small { color:var(--muted); font-size:.65rem }
+
 .sales-products h3 { font:400 clamp(1.9rem,3.7vw,2.7rem)/1.1 var(--display); margin-bottom:10px }
 .sales-products table { width:100%; border-collapse:collapse; font-size:.86rem; font-variant-numeric:tabular-nums }
 .sales-products :is(th,td) { border-bottom:1px solid var(--line); padding:9px clamp(4px,1.4vw,13px); text-align:right }
@@ -44,6 +81,12 @@
 .sales-products thead th { color:var(--muted); font-size:.78rem }
 .sales-products tbody th { font-weight:600 }
 .sales-products tfoot { font-weight:700 }
+.sales-daily-scroll { max-height:430px; overflow:auto; border:1px solid var(--line); border-radius:10px }
+.sales-daily-scroll:focus-visible { outline:2px solid var(--brass); outline-offset:3px }
+.sales-daily table { width:calc(100% - 20px); margin-inline:auto }
+.sales-day-total { background:#f0e4e9; color:var(--plum); font-weight:700 }
+.sales-daily .sales-day-total th { padding-left:8px; font-weight:700 }
+.sales-daily .sales-day-total td:last-child { padding-right:8px }
 .report-navigation { border-top:1px solid var(--line); padding-top:12px; display:flex; flex-wrap:wrap; justify-content:space-between; gap:9px }
 .report-navigation a { color:var(--plum); font-weight:700; font-size:.82rem; text-decoration:underline; text-underline-offset:3px }
 .report-mode-bar { display:flex; align-items:center; gap:8px 16px; flex-wrap:wrap; }
@@ -61,15 +104,18 @@
 .admin-order-info strong { font-size:1rem }
 .admin-order-items { display:flex; flex-wrap:wrap; gap:4px 18px; padding-top:9px; border-top:1px solid var(--line); font-size:.86rem }
 .admin-recipient .checkout-form { max-width:430px; margin-top:10px; padding:14px; gap:10px }
-@media (max-width:800px) { .report-stats { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media screen and (prefers-reduced-motion:no-preference) {
+    .report-stats,.sales-panel { animation:report-enter 340ms ease-out both }
+    .sales-trend .sales-line { animation:sales-line-enter 650ms ease-out both }
+    @keyframes sales-line-enter { from { clip-path:inset(0 100% 0 0) } }
+    @keyframes report-enter { from { opacity:0; transform:translateY(8px) } }
+}
 @media (max-width:560px) {
     .admin-header-inner { grid-template-columns:1fr auto; gap:0 8px; padding:2px 12px 6px }
-    .admin-nav { grid-column:1/-1; grid-row:2; justify-content:space-between; gap:0 }
-    .admin-nav a,.admin-logout button { padding:7px; font-size:.77rem }
+    .admin-nav { grid-column:1/-1; grid-row:2; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2px }
+    .admin-nav a,.admin-logout button { display:grid; place-items:center; min-height:44px; padding:4px; font-size:.77rem }
     .report-stats { grid-template-columns:repeat(2,minmax(0,1fr)) }
     .report-stat { padding:10px }
-    .sales-chart li { grid-template-columns:62px minmax(0,1fr) minmax(61px,auto); gap:5px 8px }
-    .sales-order-count { grid-column:3; font-size:.71rem }
     .sales-products table { font-size:.78rem }
     .sales-products thead th { font-size:.72rem }
     .admin-order-search input { flex:1 1 175px }
@@ -95,10 +141,6 @@
     .report-print-brand span { font-size:10pt; font-weight:700; color:#34233d }
     .report-print-totals { display:flex; gap:28px; border-block:1px solid #cfc7cc; margin-block:12px; padding-block:8px; font-size:10pt }
     .report-print-totals dd { font-size:13pt; font-weight:700 }
-    [data-print-report] .sales-chart { gap:4px; margin-block:7px; break-inside:avoid }
-    [data-print-report] .sales-chart li { grid-template-columns:84px minmax(20px,1fr) minmax(78px,auto) 75px; font-size:9pt }
-    [data-print-report] .sales-order-count { grid-column:auto; font-size:9pt }
-    [data-print-report] .sales-track { print-color-adjust:exact }
     .sales-products { margin-block:15px 0 }
     .sales-products h3 { break-after:avoid; font-size:19pt }
     .sales-products table { font-size:10pt; line-height:1.35 }
@@ -106,5 +148,11 @@
     .sales-products thead { display:table-header-group }
     .sales-products tfoot { display:table-row-group }
     .sales-products tr { break-inside:avoid }
+    .sales-ranking-scroll { overflow:visible }
+    .sales-ranking-scroll table { min-width:0 }
+    .sales-trend { break-inside:avoid; print-color-adjust:exact }
+    .sales-daily-scroll { max-height:none; overflow:visible; border:0 }
+    .sales-daily table { width:100% }
+    .sales-day-total { break-after:avoid; print-color-adjust:exact }
 }
 /* END Cetak rekap penjualan */

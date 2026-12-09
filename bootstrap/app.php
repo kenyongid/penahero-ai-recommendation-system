@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // START Middleware pembayaran dan admin
         $middleware->preventRequestForgery(except: ['payments/midtrans/notification']);
 
+        $middleware->web(replace: [
+            \Illuminate\Session\Middleware\StartSession::class => \App\Http\Middleware\StartAdminAwareSession::class,
+        ]);
+
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
         ]);

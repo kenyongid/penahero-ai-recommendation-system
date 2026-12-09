@@ -1,0 +1,42 @@
+.admin-login {
+    min-height:100dvh;
+    display:grid;
+    place-items:center;
+    padding:clamp(16px,5vw,48px);
+    background:radial-gradient(ellipse at top,#503456,var(--deep) 70%);
+}
+.login-card {
+    width:min(100%,430px);
+    padding:clamp(22px,5vw,44px);
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:80px 80px 22px 22px;
+    text-align:center;
+}
+.login-card .brand-logo { margin:0 auto 12px }
+.login-card h1 { font-size:clamp(2.6rem,8vw,3.6rem); margin-bottom:8px }
+.login-card form { display:grid; gap:8px; margin-block:22px; text-align:left }
+.login-card label { font-size:.88rem; font-weight:700 }
+.login-card input:not([type="checkbox"]) { width:100%; min-width:0; min-height:48px; padding-inline:13px }
+.login-card [aria-invalid="true"] { border-color:#8e2941 }
+.login-card .form-error { font-size:.85rem; margin-top:6px }
+.login-password { position:relative }
+.login-card .login-password input { padding-inline-end:54px }
+.login-password input::-ms-reveal { display:none }
+.login-password button {
+    position:absolute;
+    inset:2px 2px 2px auto;
+    width:44px;
+    padding:0;
+    border:0;
+    border-radius:8px;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+}
+.login-password button:not([hidden]) { display:grid; place-items:center }
+.login-password button:hover,.login-password button[aria-pressed="true"] { background:var(--petal); color:var(--plum) }
+.login-password button[aria-pressed="false"] .login-eye-slash { visibility:hidden }
+.login-remember { display:flex; align-items:center; gap:9px; min-height:34px; cursor:pointer }
+.login-card .login-remember input { width:17px; height:17px; min-height:0; margin:0; accent-color:var(--plum); cursor:pointer }
+.login-card .shop-button { margin-top:10px }

@@ -3,7 +3,9 @@
 
 @section('content')
 
-@php($reportFilters = ['mode' => $mode, 'period' => $period, 'date' => $date->format('Y-m-d')])
+@php
+    $reportFilters = ['mode' => $mode, 'period' => $period, 'date' => $date->format('Y-m-d')];
+@endphp
 
 <header class="report-heading">
     <h1>Dashboard toko</h1>
@@ -34,6 +36,7 @@
     @foreach([
         [$mode === 'sandbox' ? 'Pembayaran uji lunas' : 'Penjualan lunas', 'Rp '.number_format($report['revenue'], 0, ',', '.'), $report['label']],
         [$mode === 'sandbox' ? 'Pesanan uji lunas' : 'Pesanan lunas', number_format($report['count'], 0, ',', '.'), $report['label']],
+        ['Parfum terjual', number_format($report['units'], 0, ',', '.'), 'Unit · '.$report['label']],
         ['Menunggu pembayaran', $stats['pending_orders'], 'Semua periode'],
         ['Produk', $stats['total_products'], $stats['total_categories'].' koleksi'],
         ['Konsultasi', $stats['total_chats'], 'Sesi chatbot'],
@@ -59,10 +62,17 @@
         </div>
         <div class="sales-panel-controls">
             <nav class="report-tabs" aria-label="Periode penjualan">
-                @foreach(['week' => 'Mingguan', 'month' => 'Bulanan', 'year' => 'Tahunan'] as $key => $name)
+                @foreach(['day' => 'Harian', 'week' => 'Mingguan', 'month' => 'Bulanan', 'year' => 'Tahunan'] as $key => $name)
                     <a href="{{ route('admin.dashboard', [...$reportFilters, 'period' => $key]) }}" @if($key === $period) aria-current="page" @endif>{{ $name }}</a>
                 @endforeach
             </nav>
+            <form class="report-date" method="GET" action="{{ route('admin.dashboard') }}">
+                <input type="hidden" name="mode" value="{{ $mode }}">
+                <input type="hidden" name="period" value="{{ $period }}">
+                <label for="report-date">Tanggal</label>
+                <input id="report-date" name="date" type="date" value="{{ $reportFilters['date'] }}" max="{{ $today->format('Y-m-d') }}" required>
+                <button type="submit" class="report-button">Tampilkan</button>
+            </form>
             <button type="button" class="report-button report-print-button" onclick="window.print()">Cetak PDF</button>
         </div>
     </header>
@@ -70,27 +80,55 @@
     <dl class="report-print-totals">
         <div><dt>Total subtotal produk</dt><dd>Rp {{ number_format($report['revenue'], 0, ',', '.') }}</dd></div>
         <div><dt>Pesanan lunas</dt><dd>{{ number_format($report['count'], 0, ',', '.') }}</dd></div>
+        <div><dt>Unit parfum</dt><dd>{{ number_format($report['units'], 0, ',', '.') }}</dd></div>
     </dl>
 
-    <div class="sales-legend"><span aria-hidden="true"></span> {{ $mode === 'sandbox' ? 'Subtotal produk dari pesanan uji lunas' : 'Subtotal produk dari pesanan lunas' }}</div>
-    @if(!$report['count'])
-        <p class="sales-empty">Belum ada pesanan lunas pada periode ini.</p>
-    @endif
-    <ul class="sales-chart" aria-label="Grafik penjualan per interval">
-        @foreach($report['buckets'] as $bucket)
-            <li>
-                <span>{{ $bucket['label'] }}</span>
-                <div class="sales-track" aria-hidden="true">
-                    <span style="--sales-width: {{ 100 * $bucket['revenue'] / $report['peak'] }}%"></span>
-                </div>
-                <strong>Rp {{ number_format($bucket['revenue'], 0, ',', '.') }}</strong>
-                <span class="sales-order-count">{{ $bucket['count'] }} pesanan</span>
-            </li>
-        @endforeach
-    </ul>
+    <figure class="sales-trend">
+        <figcaption>Tren subtotal produk dari pesanan lunas</figcaption>
+        <p class="sales-ranking-note">Subtotal produk sebelum ongkir dan pengembalian dana parsial.</p>
+        @if(!$report['count'])
+            <p class="sales-empty">Belum ada pesanan lunas pada periode ini.</p>
+        @endif
+        @php
+            $revenueTrend = array_column($report['trend_buckets'], 'revenue');
+        @endphp
+        @include('admin.sales-line', ['values' => $revenueTrend, 'peak' => max([1, ...$revenueTrend])])
+        <ul class="sales-trend-values" aria-label="Subtotal dan pesanan per interval">
+            @foreach($report['trend_buckets'] as $bucket)
+                <li>
+                    <span>{{ $bucket['label'] }}</span>
+                    <strong>Rp {{ number_format($bucket['revenue'], 0, ',', '.') }}</strong>
+                    <small>{{ $bucket['count'] }} pesanan</small>
+                </li>
+            @endforeach
+        </ul>
+    </figure>
 
     <div class="sales-products">
         <h3 id="sales-products-title">Penjualan per parfum</h3>
+        @php
+            $ranking = collect($report['ranking']);
+            $catalogRanking = $ranking->where('status', 'Aktif');
+            $best = $ranking->first();
+            $lowest = $catalogRanking->last();
+        @endphp
+        @if($best && $best['units'])
+            <dl class="sales-insights">
+                <div>
+                    <dt>Terlaris</dt>
+                    <dd>{{ $best['name'] }} · {{ $best['units'] }} unit</dd>
+                </div>
+                @if($lowest)
+                    @php($lowestGroup = $catalogRanking->where('units', $lowest['units']))
+                    <div>
+                        <dt>{{ $lowest['units'] ? 'Terendah di katalog aktif' : 'Parfum aktif belum terjual' }}</dt>
+                        <dd>{{ $lowestGroup->count() === 1 ? $lowest['name'] : $lowestGroup->count().' parfum' }} · {{ $lowest['units'] }} unit</dd>
+                    </div>
+                @endif
+            </dl>
+        @endif
+        <p class="sales-ranking-note">Diurutkan berdasarkan unit terjual. Grafik setiap parfum memakai skala unit yang sama.</p>
+        <div class="sales-ranking-scroll" role="region" tabindex="0" aria-labelledby="sales-products-title">
         <table aria-labelledby="sales-products-title">
             <thead>
                 <tr>
@@ -98,31 +136,83 @@
                     <th scope="col">Unit</th>
                     <th scope="col">Pesanan</th>
                     <th scope="col">Subtotal</th>
+                    <th scope="col">Tren unit</th>
                 </tr>
             </thead>
             <tbody>
-                @forelse($report['products'] as $productSales)
+                @forelse($report['ranking'] as $productSales)
                     <tr>
-                        <th scope="row">{{ $productSales['name'] }}</th>
-                        <td>{{ number_format($productSales['units'], 0, ',', '.') }}</td>
+                        <th scope="row">{{ $productSales['name'] }}<small>{{ $productSales['status'] }}</small></th>
+                        <td>
+                            {{ number_format($productSales['units'], 0, ',', '.') }}
+                            @if($report['units'])
+                                <small class="sales-unit-share">{{ number_format(100 * $productSales['units'] / $report['units'], 1, ',', '.') }}%</small>
+                            @endif
+                        </td>
                         <td>{{ number_format($productSales['orders'], 0, ',', '.') }}</td>
                         <td>Rp {{ number_format($productSales['revenue'], 0, ',', '.') }}</td>
+                        <td class="sales-spark">
+                            @include('admin.sales-line', ['values' => $productSales['trend'], 'peak' => $report['unit_peak']])
+                            <small>{{ implode(' · ', $productSales['trend']) }}</small>
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="4">Belum ada rincian parfum pada periode ini.</td></tr>
+                    <tr><td colspan="5">Belum ada produk untuk ditampilkan.</td></tr>
                 @endforelse
             </tbody>
             @if($report['products'])
                 <tfoot>
                     <tr>
                         <th scope="row">Total rincian</th>
-                        <td>{{ number_format(array_sum(array_column($report['products'], 'units')), 0, ',', '.') }}</td>
+                        <td>{{ number_format($report['units'], 0, ',', '.') }}</td>
                         <td></td>
                         <td>Rp {{ number_format(array_sum(array_column($report['products'], 'revenue')), 0, ',', '.') }}</td>
+                        <td></td>
                     </tr>
                 </tfoot>
             @endif
         </table>
+        </div>
+    </div>
+
+    <div class="sales-products sales-daily">
+        <h3 id="sales-daily-title">Rincian penjualan harian</h3>
+        @if($report['daily'])
+            <div class="sales-daily-scroll" tabindex="0" role="region" aria-labelledby="sales-daily-title">
+                <table aria-labelledby="sales-daily-title">
+                    <thead>
+                        <tr>
+                            <th scope="col">Parfum</th>
+                            <th scope="col">Unit</th>
+                            <th scope="col">Pesanan</th>
+                            <th scope="col">Subtotal</th>
+                        </tr>
+                    </thead>
+                    @foreach($report['daily'] as $day)
+                        <tbody>
+                            <tr class="sales-day-total">
+                                <th scope="rowgroup">{{ $day['label'] }}</th>
+                                <td>{{ number_format($day['units'], 0, ',', '.') }}</td>
+                                <td>{{ number_format($day['count'], 0, ',', '.') }}</td>
+                                <td>Rp {{ number_format($day['revenue'], 0, ',', '.') }}</td>
+                            </tr>
+                            @forelse($day['products'] as $productSales)
+                                <tr>
+                                    <th scope="row">{{ $productSales['name'] }}</th>
+                                    <td>{{ number_format($productSales['units'], 0, ',', '.') }}</td>
+                                    <td>{{ number_format($productSales['orders'], 0, ',', '.') }}</td>
+                                    <td>Rp {{ number_format($productSales['revenue'], 0, ',', '.') }}</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="4">Rincian parfum tidak tersedia pada nota hari ini.</td></tr>
+                            @endforelse
+                        </tbody>
+                    @endforeach
+                </table>
+            </div>
+        @else
+            <p class="sales-empty">Belum ada rincian harian pada periode ini.</p>
+        @endif
     </div>
 
     <nav class="report-navigation" aria-label="Perpindahan periode laporan">

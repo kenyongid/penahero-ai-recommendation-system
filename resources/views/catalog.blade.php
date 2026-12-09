@@ -29,7 +29,7 @@
                     @endforeach
                 </select>
             </label>
-            <button class="shop-button" type="submit">Terapkan</button>
+            <button class="shop-button" type="submit">Cari parfum</button>
             @if(request()->filled('search') || request()->filled('category') || $activeFilter !== 'Semua')
                 <a class="text-link" href="{{ route('catalog') }}">Reset</a>
             @endif
@@ -40,7 +40,10 @@
             @forelse($products as $product)
                 @include('shop.product-card')
             @empty
-                <p>Belum ada parfum yang cocok dengan pencarian ini.</p>
+                <div class="catalog-empty">
+                    <p>Belum ada parfum yang cocok. Coba kata kunci lain atau lihat semua parfum.</p>
+                    <a class="shop-button secondary" href="{{ route('catalog') }}">Lihat semua parfum</a>
+                </div>
             @endforelse
         </div>
         @if($products->hasPages())

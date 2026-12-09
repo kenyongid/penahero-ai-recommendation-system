@@ -7,5 +7,10 @@
 *.php diff=php
 
 /.github export-ignore
+/*.sql export-ignore
+/database/*.sql export-ignore
+/ragas_log.txt export-ignore
+/chroma export-ignore
+/chroma/** export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore

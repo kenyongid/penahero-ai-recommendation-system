@@ -99,15 +99,18 @@
             @endif
         </section>
 
-        @if($relatedProducts->isNotEmpty())
-            <section class="related-section">
-                <div class="section-title"><h2>Jelajahi aroma lain</h2><a class="text-link" href="{{ route('catalog') }}">Lihat katalog</a></div>
+        <section class="related-section" aria-labelledby="related-title">
+            <div class="section-title">
+                <h2 id="related-title">Jelajahi aroma lain</h2>
+                @include('shop.collection-link')
+            </div>
+            @if($relatedProducts->isNotEmpty())
                 <div class="scent-grid">
                     @foreach($relatedProducts as $product)
                         @include('shop.product-card')
                     @endforeach
                 </div>
-            </section>
-        @endif
+            @endif
+        </section>
     </div>
 @endsection

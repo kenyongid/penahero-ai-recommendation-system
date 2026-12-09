@@ -3,7 +3,7 @@
 
 @section('content')
   <div class="max-w-2xl">
-    <div class="flex items-center gap-3 mb-6">
+    <div class="flex flex-wrap items-center gap-3 mb-6">
       <a href="{{ route('admin.products.index') }}" class="text-sm text-gray-400 hover:text-[#0F766E] transition-colors">←
         Kembali</a>
       <span class="text-gray-300">/</span>
@@ -12,10 +12,10 @@
 
     {{-- START Form produk baru --}}
     <form method="POST" action="{{ route('admin.products.store') }}" enctype="multipart/form-data"
-      class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 space-y-5">
+      class="bg-white rounded-2xl shadow-sm border border-gray-100 admin-product-form space-y-5">
       @csrf
       @include('admin.products._form')
-      <div class="flex gap-3 pt-2">
+      <div class="flex flex-wrap gap-3 pt-2">
         <a href="{{ route('admin.products.index') }}"
           class="px-6 py-2.5 rounded-full border border-gray-200 text-sm text-gray-500 hover:border-gray-300 transition-colors">Batal</a>
         <button type="submit"

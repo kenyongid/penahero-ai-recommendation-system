@@ -29,7 +29,8 @@ class Midtrans
 
     public function configured(): bool
     {
-        return filled(config('services.midtrans.server_key'));
+        return filled(config('services.midtrans.server_key'))
+            && ($this->environment() === 'sandbox' || filled(config('services.midtrans.signature_secret')));
     }
 
     public function sandboxActive(): bool
@@ -53,17 +54,21 @@ class Midtrans
                     'order_id' => $order->reference,
                     'gross_amount' => $order->subtotal,
                 ],
+                'expiry' => [
+                    'start_time' => $order->created_at->toImmutable()->setTimezone('Asia/Jakarta')->format('Y-m-d H:i:s O'),
+                    'unit' => 'minutes',
+                    'duration' => Order::PAYMENT_WINDOW_MINUTES,
+                ],
+                'page_expiry' => [
+                    'unit' => 'minutes',
+                    'duration' => Order::PAYMENT_WINDOW_MINUTES,
+                ],
                 'item_details' => array_map(fn (array $item) => [
                     'id' => (string) $item['product_id'],
                     'name' => mb_substr($item['name'], 0, 50),
                     'price' => $item['price'],
                     'quantity' => $item['quantity'],
                 ], $order->items),
-                'customer_details' => [
-                    'collect_name' => 'required',
-                    'collect_phone' => 'required',
-                    'collect_address' => 'required',
-                ],
                 'callbacks' => [
                     'finish' => route('checkout.payment-return', ['ref' => $order->reference]),
                 ],
@@ -152,7 +157,7 @@ class Midtrans
     // END Pemeriksaan pembayaran berkala
 
     // START Sinkronisasi pembayaran
-    public function sync(Order $order, ?string $transactionId = null, array $notifiedCustomer = []): bool
+    public function sync(Order $order, ?string $transactionId = null): bool
     {
         if (!$this->readyFor($order)) {
             throw new RuntimeException('Konfigurasi Midtrans berbeda dari lingkungan pesanan.');
@@ -191,8 +196,7 @@ class Midtrans
         }
 
         $gatewayCustomer = $response->json('customer_details');
-        $recipient = array_filter($this->recipientFields(is_array($gatewayCustomer) ? $gatewayCustomer : []))
-            + $this->recipientFields($notifiedCustomer);
+        $recipient = $this->recipientFields(is_array($gatewayCustomer) ? $gatewayCustomer : []);
         $paidTime = $status === 'capture' ? $response->json('transaction_time') : $response->json('settlement_time');
 
         DB::transaction(function () use ($order, $status, $response, $recipient, $paidTime) {
